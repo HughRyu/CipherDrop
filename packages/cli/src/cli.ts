@@ -5,7 +5,7 @@ import { viewNoteCommand } from './view-note/view-note.command';
 
 const main = defineCommand({
   meta: {
-    name: 'enclosed',
+    name: 'cipherdrop',
     description: 'Create and view private and secure notes',
   },
   subCommands: {

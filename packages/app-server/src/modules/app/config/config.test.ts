@@ -7,7 +7,8 @@ describe('getConfig', () => {
       env: 'development',
       server: { port: 8787, useHttps: false, corsOrigins: [] },
       tasks: { deleteExpiredNotes: { isEnabled: true, runOnStartup: true } },
-      public: { isAuthenticationRequired: false, defaultNoteTtlSeconds: 3600 },
+      public: { isAuthenticationRequired: false, defaultNoteTtlSeconds: 3600, instanceUrl: '', isShortLinkEnabled: false, shortLinkBaseUrl: '', shortLinkDefaultSlugLength: 4 },
+      shortLink: { sink: { baseUrl: '', siteToken: '' } },
       authentication: { authUsers: [] },
     });
   });
@@ -17,8 +18,11 @@ describe('getConfig', () => {
       env: {
         PORT: '3000',
         SERVER_USE_HTTPS: ' TRUE ',
-        SERVER_CORS_ORIGINS: 'https://enclosed.cc,https://example.com',
+        SERVER_CORS_ORIGINS: 'https://enc.hugh.fun,https://example.com',
         PUBLIC_IS_AUTHENTICATION_REQUIRED: 'true',
+        PUBLIC_INSTANCE_URL: 'https://cipherdrop.example.com',
+        SHORT_LINK_SINK_BASE_URL: 'https://sink.example.com/',
+        SHORT_LINK_SINK_SITE_TOKEN: 'sink-secret',
         AUTHENTICATION_USERS: 'user@example.com:password-hash',
       },
     });
@@ -27,9 +31,16 @@ describe('getConfig', () => {
       server: {
         port: 3000,
         useHttps: true,
-        corsOrigins: ['https://enclosed.cc', 'https://example.com'],
+        corsOrigins: ['https://enc.hugh.fun', 'https://example.com'],
       },
-      public: { isAuthenticationRequired: true },
+      public: {
+        isAuthenticationRequired: true,
+        instanceUrl: 'https://cipherdrop.example.com',
+        isShortLinkEnabled: true,
+        shortLinkBaseUrl: 'https://sink.example.com',
+        shortLinkDefaultSlugLength: 4,
+      },
+      shortLink: { sink: { baseUrl: 'https://sink.example.com/', siteToken: 'sink-secret' } },
       authentication: { authUsers: [{ email: 'user@example.com', passwordHash: 'password-hash' }] },
     });
   });
@@ -38,6 +49,9 @@ describe('getConfig', () => {
     { env: { PORT: 'invalid' }, path: 'server.port' },
     { env: { PUBLIC_DEFAULT_NOTE_TTL_SECONDS: '42' }, path: 'public.defaultNoteTtlSeconds' },
     { env: { AUTHENTICATION_USERS: 'invalid-email:password-hash' }, path: 'authentication.authUsers' },
+    { env: { SHORT_LINK_SINK_BASE_URL: 'https://sink.example.com' }, path: 'shortLink.sink' },
+    { env: { SHORT_LINK_SINK_SITE_TOKEN: 'sink-secret' }, path: 'shortLink.sink' },
+    { env: { SHORT_LINK_SINK_BASE_URL: 'https://sink.example.com', SHORT_LINK_SINK_SITE_TOKEN: 'sink-secret' }, path: 'public.instanceUrl' },
   ])('invalid environment configuration is rejected: $path', ({ env, path }) => {
     expect(() => getConfig({ env })).toThrow(path);
   });

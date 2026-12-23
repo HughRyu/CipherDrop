@@ -1,12 +1,16 @@
 services:
-  enclosed:
-    image: corentinth/enclosed
+  cipherdrop:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cipherdrop:local
+    container_name: cipherdrop
     ports:
-      - 8787:8787
+      - "8787:8787"
     volumes:
-      - enclosed-data:/app/.data
+      - cipherdrop-data:/app/.data
     restart: unless-stopped
 
 volumes:
-  enclosed-data:
+  cipherdrop-data:
     driver: local

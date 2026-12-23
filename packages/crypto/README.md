@@ -1,24 +1,14 @@
-# Enclosed crypto library
+# @cipherdrop/crypto
 
-This package contains the natives crypto primitives used by the [Enclosed lib and project](https://enclosed.cc). It is a standalone package built to provide compatibility between different environments by exposing the same API for node:crypto and web SubtleCrypto.
+Cross-runtime cryptography primitives shared by CipherDrop's client and server. The package exposes the same API over Node.js `crypto` and browsers' Web Crypto / SubtleCrypto, covering AES-GCM encryption and PBKDF2 key derivation.
 
-## Installation
+## Development
 
 ```bash
-# with npm
-npm install @enclosed/crypto
-
-# with yarn
-yarn add @enclosed/crypto
-
-# with pnpm
-pnpm add @enclosed/crypto
+pnpm --filter @cipherdrop/crypto build
+pnpm --filter @cipherdrop/crypto test:unit
 ```
 
-## License
+## License and attribution
 
-This project is licensed under the Apache 2.0 License. See the [LICENSE](./LICENSE) file for more information.
-
-## Credits and Acknowledgements
-
-This project is crafted with ❤️ by [Corentin Thomasset](https://corentin.tech).
+Apache License 2.0. See the repository [LICENSE](../../LICENSE) and [NOTICE](../../NOTICE). Derived from Enclosed by Corentin Thomasset and contributors.

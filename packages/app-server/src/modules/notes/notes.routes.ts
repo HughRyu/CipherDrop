@@ -1,10 +1,13 @@
 import type { ServerInstance } from '../app/server.types';
-import { encryptionAlgorithms, serializationFormats } from '@enclosed/lib';
+import { encryptionAlgorithms, serializationFormats } from '@cipherdrop/lib';
 import { isNil } from 'lodash-es';
 import { z } from 'zod';
 import { createUnauthorizedError } from '../app/auth/auth.errors';
 import { protectedRouteMiddleware } from '../app/auth/auth.middleware';
+import { createLogger } from '../shared/logger/logger';
 import { validateJsonBody } from '../shared/validation/validation';
+import { isValidShortSlug, normalizeShortSlug, SHORT_SLUG_MAX_LENGTH, SHORT_SLUG_REGEX } from '../short-links/short-links.models';
+import { createNoteShortLink } from '../short-links/short-links.services';
 import { ONE_MONTH_IN_SECONDS, TEN_MINUTES_IN_SECONDS } from './notes.constants';
 import { createCannotCreatePrivateNoteOnPublicInstanceError, createExpirationDelayRequiredError, createNotePayloadTooLargeError } from './notes.errors';
 import { formatNoteForApi } from './notes.models';
@@ -12,6 +15,17 @@ import { createNoteRepository } from './notes.repository';
 import { getRefreshedNote } from './notes.usecases';
 
 export { registerNotesRoutes };
+
+const logger = createLogger({ namespace: 'notes:short-links' });
+
+const shortSlugSchema = z.preprocess(
+  value => typeof value === 'string' ? normalizeShortSlug(value) || undefined : value,
+  z.string()
+    .max(SHORT_SLUG_MAX_LENGTH)
+    .regex(SHORT_SLUG_REGEX)
+    .refine(isValidShortSlug, { message: 'This short slug is reserved' })
+    .optional(),
+);
 
 function registerNotesRoutes({ app }: { app: ServerInstance }) {
   setupGetNoteRoute({ app });
@@ -100,6 +114,7 @@ function setupCreateNoteRoute({ app }: { app: ServerInstance }) {
         serializationFormat: z.enum(serializationFormats),
 
         isPublic: z.boolean().optional().default(true),
+        shortSlug: shortSlugSchema,
       }),
     ),
 
@@ -123,14 +138,34 @@ function setupCreateNoteRoute({ app }: { app: ServerInstance }) {
     },
 
     async (context) => {
-      const { payload, ttlInSeconds, deleteAfterReading, encryptionAlgorithm, serializationFormat, isPublic } = context.req.valid('json');
+      const { payload, ttlInSeconds, deleteAfterReading, encryptionAlgorithm, serializationFormat, isPublic, shortSlug } = context.req.valid('json');
       const storage = context.get('storage');
+      const config = context.get('config');
 
       const notesRepository = createNoteRepository({ storage });
 
       const { noteId } = await notesRepository.saveNote({ payload, ttlInSeconds, deleteAfterReading, encryptionAlgorithm, serializationFormat, isPublic });
 
-      return context.json({ noteId });
+      let shortLinkResult: Awaited<ReturnType<typeof createNoteShortLink>> | undefined;
+
+      if (config.public.isShortLinkEnabled) {
+        try {
+          shortLinkResult = await createNoteShortLink({ noteId, requestedSlug: shortSlug, config });
+        } catch (error) {
+          logger.warn({
+            error: {
+              name: error instanceof Error ? error.name : 'UnknownError',
+              message: error instanceof Error ? error.message : String(error),
+            },
+            noteId,
+          }, 'Unable to shorten note link with Sink, falling back to the long link');
+        }
+      }
+
+      return context.json({
+        noteId,
+        ...(shortLinkResult ?? {}),
+      });
     },
   );
 }

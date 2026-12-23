@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "Enclosed",
+    "title": "CipherDrop",
     "description": "Invia note private e sicure"
   },
   "insecureContextWarning": {
@@ -24,8 +24,8 @@
     },
     "settings": {
       "documentation": "Documentazione",
-      "cli": "Enclosed CLI",
-      "support": "Sostieni Enclosed",
+      "cli": "CipherDrop CLI",
+      "support": "Sostieni CipherDrop",
       "report-bug": "Segnala un bug",
       "logout": "Disconnetti",
       "contribute-to-i18n": "Contribuisci alla traduzione"
@@ -38,8 +38,8 @@
     "version": "Versione"
   },
   "login": {
-    "title": "Accedi a Enclosed",
-    "description": "Questa è un'istanza privata di Enclosed. Accedi per creare delle note.",
+    "title": "Accedi a CipherDrop",
+    "description": "Questa è un'istanza privata di CipherDrop. Accedi per creare delle note.",
     "email": "Email",
     "password": "Password",
     "submit": "Accedi",

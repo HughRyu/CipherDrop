@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "Enclosed",
+    "title": "CipherDrop",
     "description": "Send private and secure notes"
   },
   "insecureContextWarning": {
@@ -24,8 +24,8 @@
     },
     "settings": {
       "documentation": "Documentation",
-      "cli": "Enclosed CLI",
-      "support": "Support Enclosed",
+      "cli": "CipherDrop CLI",
+      "support": "Support CipherDrop",
       "report-bug": "Report a bug",
       "logout": "Logout",
       "contribute-to-i18n": "Contribute to i18n"
@@ -38,8 +38,8 @@
     "version": "Version"
   },
   "login": {
-    "title": "Login to Enclosed",
-    "description": "This is a private instance of Enclosed. Enter your credentials to be able to create notes.",
+    "title": "Login to CipherDrop",
+    "description": "This is a private instance of CipherDrop. Enter your credentials to be able to create notes.",
     "email": "Email",
     "password": "Password",
     "submit": "Login",
@@ -50,7 +50,16 @@
     "footer": [
       "Don't have an account?",
       "Contact the owner of the instance."
-    ]
+    ],
+    "hero": {
+      "title": "Private notes, sealed with a link.",
+      "description": "Write freely. CipherDrop encrypts your note in this browser and turns it into one short link that can expire or disappear after reading.",
+      "points": {
+        "encrypted": "End-to-end encrypted",
+        "ephemeral": "Expires or disappears",
+        "shortLink": "One short link"
+      }
+    }
   },
   "create": {
     "errors": {
@@ -93,14 +102,17 @@
         "description": "Drag and drop files here to attach them to the note"
       },
       "create": "Create note",
-      "creating": "Creating note..."
+      "creating": "Creating note...",
+      "title": "Note settings"
     },
     "success": {
       "title": "Note created successfully",
       "description": "Your note has been created. You can now share it using the following link.",
       "with-deletion": "The note will be deleted after reading.",
       "copy-link": "Copy link",
-      "copy-success": "Link copied"
+      "copy-success": "Link copied",
+      "link-label": "Share link",
+      "link-note": "The part after # is the private key. It stays in your browser and is only used by the recipient to decrypt the note."
     },
     "qr-code": {
       "title": "Share this note on mobile",
@@ -111,6 +123,22 @@
       "download-success": "QR code downloaded",
       "copy-svg": "Copy SVG code",
       "copy-success": "SVG copied to clipboard"
+    },
+    "hero": {
+      "title": "Write it. Seal it. Send a short link.",
+      "description": "Your note is encrypted in this browser before it leaves. Set how it expires, then share it with a short link.",
+      "badge": "Encrypted in your browser"
+    },
+    "short-link": {
+      "label": "Custom slug",
+      "description": "Leave empty for an automatic {{ length }}-character code, or set your own.",
+      "placeholder": "Auto ({{ length }} chars)",
+      "errors": {
+        "too-long": "Keep the slug to {{ max }} characters or fewer.",
+        "invalid": "Use lowercase letters, numbers, and single hyphens between words.",
+        "reserved": "That slug is reserved. Try another one."
+      },
+      "fallback": "The slug you asked for was already taken, so CipherDrop picked {{ slug }} for this note."
     }
   },
   "view": {

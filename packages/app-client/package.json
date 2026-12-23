@@ -1,13 +1,20 @@
 {
-  "name": "@enclosed/app-client",
+  "name": "@cipherdrop/app-client",
   "type": "module",
   "version": "1.16.1",
-  "description": "Enclosed frontend client",
-  "author": "Corentin Thomasset <corentinth@proton.me> (https://corentin.tech)",
+  "description": "CipherDrop frontend client",
+  "author": "HughRyu (https://github.com/HughRyu)",
+  "contributors": [
+    "Corentin Thomasset <corentinth@proton.me> (https://corentin.tech)"
+  ],
   "license": "Apache-2.0",
+  "homepage": "https://enc.hugh.fun",
   "repository": {
     "type": "git",
-    "url": "https://github.com/CorentinTh/enclosed"
+    "url": "https://github.com/HughRyu/CipherDrop"
+  },
+  "bugs": {
+    "url": "https://github.com/HughRyu/CipherDrop/issues"
   },
   "engines": {
     "node": ">=22.0.0"
@@ -27,9 +34,10 @@
     "script:get-missing-i18n-keys": "tsx src/scripts/get-missing-i18n-keys.script.ts"
   },
   "dependencies": {
+    "@cipherdrop/lib": "workspace:*",
     "@corentinth/chisels": "catalog:",
-    "@enclosed/lib": "workspace:*",
-    "@fontsource/inter": "^5.3.0",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/newsreader": "^5.3.1",
     "@kobalte/core": "^0.13.4",
     "@solid-primitives/i18n": "^2.1.1",
     "@solid-primitives/storage": "^4.2.1",

@@ -6,10 +6,9 @@ import { cn } from '@/modules/shared/style/cn';
 import { CopyButton } from '@/modules/shared/utils/copy';
 import { Alert, AlertDescription } from '@/modules/ui/components/alert';
 import { Button } from '@/modules/ui/components/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/modules/ui/components/card';
 import { TextField, TextFieldLabel, TextFieldRoot } from '@/modules/ui/components/textfield';
+import { decryptNote, noteAssetsToFiles, parseNoteUrlHashFragment } from '@cipherdrop/lib';
 import { formatBytes, safely, safelySync } from '@corentinth/chisels';
-import { decryptNote, noteAssetsToFiles, parseNoteUrlHashFragment } from '@enclosed/lib';
 import { useLocation, useNavigate, useParams } from '@solidjs/router';
 import JSZip from 'jszip';
 import { type Component, createSignal, type JSX, Match, onMount, Show, Switch } from 'solid-js';
@@ -25,30 +24,35 @@ const RequestPasswordForm: Component<{ onPasswordEntered: (args: { password: str
   }
 
   return (
-    <div class="sm:mt-6 p-6">
-      <Card class="w-full max-w-sm mx-auto">
-        <CardHeader>
-          <CardDescription>
+    <div class="mx-auto mt-8 w-full max-w-[1120px] px-4 sm:px-6">
+      <div class="page-reveal aura-stage mx-auto max-w-[470px]">
+        <div class="panel rounded-[34px] p-7 sm:p-9">
+          <div class="flex size-12 items-center justify-center rounded-[18px] bg-brand-soft text-brand-strong">
+            <div class="i-tabler-lock text-[24px]"></div>
+          </div>
+
+          <p class="mt-5 text-balance text-[24px] font-extrabold leading-[1.18] tracking-[-0.04em] text-foreground">
             {t('view.request-password.description')}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={(e) => {
-            e.preventDefault();
-            props.onPasswordEntered({ password: getPassword() });
-          }}
+          </p>
+
+          <form
+            class="mt-6"
+            onSubmit={(e) => {
+              e.preventDefault();
+              props.onPasswordEntered({ password: getPassword() });
+            }}
           >
-            <div>
-              <TextFieldRoot>
-                <TextFieldLabel>{t('view.request-password.form.label')}</TextFieldLabel>
-                <TextField type="password" autocomplete="new-password" placeholder={t('view.request-password.form.placeholder')} value={getPassword()} onInput={e => updatePassword(e.currentTarget.value)} autofocus data-test-id="note-password-prompt" />
-              </TextFieldRoot>
-            </div>
-            <Button class="w-full mt-4" type="submit" data-test-id="note-password-submit">
-              <div class="i-tabler-lock-open mr-2 text-lg"></div>
+            <TextFieldRoot class="space-y-2">
+              <TextFieldLabel>{t('view.request-password.form.label')}</TextFieldLabel>
+              <TextField type="password" autocomplete="new-password" placeholder={t('view.request-password.form.placeholder')} value={getPassword()} onInput={e => updatePassword(e.currentTarget.value)} class="h-12" autofocus data-test-id="note-password-prompt" />
+            </TextFieldRoot>
+
+            <Button class="mt-5 h-12 w-full" type="submit" data-test-id="note-password-submit">
+              <div class="i-tabler-lock-open mr-2 text-[18px]"></div>
               {t('view.request-password.form.unlock-button')}
             </Button>
           </form>
+
           <Show when={props.getIsPasswordInvalid()}>
             <Alert class="mt-4" variant="destructive">
               <AlertDescription>
@@ -56,8 +60,8 @@ const RequestPasswordForm: Component<{ onPasswordEntered: (args: { password: str
               </AlertDescription>
             </Alert>
           </Show>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 };
@@ -258,53 +262,55 @@ export const ViewNotePage: Component = () => {
   };
 
   return (
-    <div>
-
+    <div class="w-full">
       <Switch
         fallback={(
-          <div class="mx-auto max-w-400px text-center mt-6 flex flex-col justify-center items-center p-6 gap-2">
-            <div class="i-tabler-loader-2 text-3xl animate-spin text-muted-foreground op-60"></div>
-            <div class="text-muted-foreground">{t('view.loading')}</div>
+          <div class="mx-auto mt-12 flex max-w-[400px] flex-col items-center justify-center gap-4 px-6 text-center">
+            <div class="lock-pulse flex size-16 items-center justify-center rounded-[24px] bg-brand-soft text-brand-strong shadow-[var(--shadow-soft)]">
+              <div class="i-tabler-lock text-[30px]"></div>
+            </div>
+            <div class="text-[13px] font-semibold text-muted-foreground">{t('view.loading')}</div>
           </div>
         )}
       >
-
         <Match when={getError()}>
           {error => (
-            <div class="mx-auto max-w-300px text-center mt-6 flex flex-col justify-center items-center">
-              <div class="i-tabler-alert-triangle text-4xl text-muted-foreground op-60"></div>
-              <div class="text-lg font-bold mt-2">
+            <div class="page-reveal mx-auto mt-10 flex max-w-[480px] flex-col items-center px-6 text-center">
+              <div class="flex size-16 items-center justify-center rounded-[24px] bg-red-500/10 text-red-500">
+                <div class="i-tabler-alert-triangle text-[30px]"></div>
+              </div>
+              <h1 class="mt-5 text-balance text-[28px] font-extrabold leading-tight tracking-[-0.04em] text-foreground">
                 {error().title}
-              </div>
-              <div class="mt-2 mb-4 text-muted-foreground text-pretty">
+              </h1>
+              <p class="mt-3 text-pretty text-[14px] leading-6 text-muted-foreground">
                 {error().description}
+              </p>
+              <div class="mt-6">
+                {error().action}
               </div>
-
-              {error().action}
             </div>
           )}
         </Match>
 
         <Match when={getShowWarnForNoteDeletion()}>
-          <div class="sm:mt-6 p-6">
-            <Card class="w-full max-w-sm mx-auto">
-              <CardHeader>
-                <CardTitle class="text-base font-semibold">
-                  {t('view.warn-for-note-deletion.title')}
-                </CardTitle>
-                <CardDescription>
-                  {t('view.warn-for-note-deletion.description')}
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div class="flex gap-4">
-                  <Button onClick={acceptWarnForNoteDeletion} class="w-full" data-test-id="note-deletion-accept">
-                    {t('view.warn-for-note-deletion.confirm')}
-                    <div class="i-tabler-arrow-right ml-2 text-lg"></div>
-                  </Button>
+          <div class="mx-auto mt-8 w-full max-w-[1120px] px-4 sm:px-6">
+            <div class="page-reveal aura-stage mx-auto max-w-[500px]">
+              <div class="panel rounded-[34px] p-7 text-center sm:p-9">
+                <div class="mx-auto flex size-14 items-center justify-center rounded-[20px] bg-amber-500/12 text-amber-600 dark:text-amber-300">
+                  <div class="i-tabler-hourglass-high text-[28px]"></div>
                 </div>
-              </CardContent>
-            </Card>
+                <h1 class="mt-5 text-balance text-[26px] font-extrabold leading-[1.15] tracking-[-0.04em] text-foreground">
+                  {t('view.warn-for-note-deletion.title')}
+                </h1>
+                <p class="mt-3 text-pretty text-[14px] leading-6 text-muted-foreground">
+                  {t('view.warn-for-note-deletion.description')}
+                </p>
+                <Button onClick={acceptWarnForNoteDeletion} class="mt-7 h-12 w-full" data-test-id="note-deletion-accept">
+                  {t('view.warn-for-note-deletion.confirm')}
+                  <div class="i-tabler-arrow-right ml-2 text-lg"></div>
+                </Button>
+              </div>
+            </div>
           </div>
         </Match>
 
@@ -313,82 +319,78 @@ export const ViewNotePage: Component = () => {
         </Match>
 
         <Match when={getDecryptedNote() || fileAssets().length > 0}>
-
-          <div class="mx-auto max-w-1200px px-6 mt-6 flex gap-4 md:flex-row-reverse flex-col justify-center min-w-0">
-            {getDecryptedNote() && (
-              <div class="flex-1 mb-4 min-w-0">
-                <div class="flex items-center gap-2 mb-4 justify-between">
-                  <div class="text-muted-foreground">
-                    {t('view.note-content')}
+          <div class="page-reveal mx-auto mt-7 w-full max-w-[980px] px-4 sm:px-6">
+            <div class="space-y-5">
+              {getDecryptedNote() && (
+                <section class="panel overflow-hidden rounded-[32px]">
+                  <div class="flex items-center justify-between gap-3 border-b border-[var(--line-soft)] px-5 py-4 sm:px-7">
+                    <div class="flex items-center gap-2 text-[12px] font-semibold text-muted-foreground">
+                      <span class="size-2 rounded-full bg-brand shadow-[0_0_0_4px_var(--brand-soft)]"></span>
+                      {t('view.note-content')}
+                    </div>
+                    <CopyButton text={getDecryptedNote()!} variant="outline" size="sm" />
                   </div>
-                  <CopyButton text={getDecryptedNote()!} variant="secondary" />
-                </div>
 
-                <Card class="w-full rounded-md shadow-sm mb-2">
-                  <CardContent class="p-6 overflow-x-auto max-w-100%">
-                    <pre data-test-id="note-content-display">
+                  <div class="overflow-x-auto p-5 sm:p-7">
+                    <pre class="whitespace-pre-wrap break-words font-sans text-[16px] leading-8 text-foreground" data-test-id="note-content-display">
                       {getDecryptedNote()}
                     </pre>
-                  </CardContent>
-                </Card>
+                  </div>
+                </section>
+              )}
 
-              </div>
-            )}
+              {fileAssets().length > 0 && (
+                <section class="panel rounded-[32px] p-5 sm:p-7">
+                  <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                      <span class="flex size-8 items-center justify-center rounded-full bg-brand-soft text-brand-strong">
+                        <span class="i-tabler-paperclip text-[16px]"></span>
+                      </span>
+                      <div class="text-[13px] font-bold text-foreground">
+                        {fileAssets().length > 1
+                          ? t('view.assets.heading-multiple', { count: fileAssets().length })
+                          : t('view.assets.heading-single')}
+                      </div>
+                    </div>
 
-            {fileAssets().length > 0 && (
-              <div class="flex flex-col gap-4">
-                <div class="flex md:min-w-500px items-center h-9">
-                  <div class="text-muted-foreground">
-                    {
-                      fileAssets().length > 1
-                        ? t('view.assets.heading-multiple', { count: fileAssets().length })
-                        : t('view.assets.heading-single')
-                    }
+                    {fileAssets().length > 1 && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={downloadAllFiles}
+                        disabled={isDownloadingAllLoading()}
+                      >
+                        {isDownloadingAllLoading()
+                          ? <div class="i-tabler-loader-2 mr-2 text-lg animate-spin"></div>
+                          : <div class="i-tabler-file-zip mr-2 text-lg text-brand"></div>}
+
+                        {t('view.assets.download-all')}
+                      </Button>
+                    )}
                   </div>
 
-                  {fileAssets().length > 1 && (
-                    <Button
-                      class="ml-auto"
-                      variant="secondary"
-                      onClick={downloadAllFiles}
-                      disabled={isDownloadingAllLoading()}
-                    >
-                      {isDownloadingAllLoading()
-                        ? <div class="i-tabler-loader-2 mr-2 text-lg animate-spin"></div>
-                        : <div class="i-tabler-file-zip mr-2 text-lg"></div>}
-
-                      {t('view.assets.download-all')}
-                    </Button>
-                  )}
-                </div>
-
-                <div class="flex flex-col gap-2 md:min-w-500px">
-                  {
-                    fileAssets().map(file => (
-                      <Card class="w-full rounded-md shadow-sm ">
-                        <CardContent class="p-4 flex items-center gap-3">
-                          <div class={cn('text-4xl text-muted-foreground op-50 flex-shrink-0', getFileIcon({ file }))} />
-                          <div class="flex flex-col min-w-0">
-                            <button class="p-0 h-auto cursor-pointer hover:underline truncate block" onClick={() => downloadFile({ file })} title={file.name}>
-                              {file.name}
-                            </button>
-                            <div class="text-muted-foreground text-xs">
-                              {formatBytes({ bytes: file.size })}
-                            </div>
+                  <div class="mt-4 flex flex-col gap-2">
+                    {fileAssets().map(file => (
+                      <div class="field-surface flex items-center gap-3 rounded-[20px] border border-[var(--line-soft)] p-3.5">
+                        <div class={cn('flex size-11 shrink-0 items-center justify-center rounded-[15px] bg-brand-soft text-[24px] text-brand-strong', getFileIcon({ file }))} />
+                        <div class="min-w-0 flex-1">
+                          <button class="block w-full cursor-pointer truncate p-0 text-left text-[13px] font-semibold text-foreground underline-offset-2 hover:underline" onClick={() => downloadFile({ file })} title={file.name}>
+                            {file.name}
+                          </button>
+                          <div class="mt-0.5 text-[11px] font-medium text-muted-foreground">
+                            {formatBytes({ bytes: file.size })}
                           </div>
-                          <div class="ml-auto">
-                            <Button variant="secondary" onClick={() => downloadFile({ file })}>
-                              <div class="i-tabler-download mr-2 text-lg"></div>
-                              {t('view.assets.download')}
-                            </Button>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ))
-                  }
-                </div>
-              </div>
-            )}
+                        </div>
+                        <Button variant="outline" size="sm" onClick={() => downloadFile({ file })}>
+                          <div class="i-tabler-download mr-1.5 text-base"></div>
+                          {t('view.assets.download')}
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
           </div>
         </Match>
       </Switch>

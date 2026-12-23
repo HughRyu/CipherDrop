@@ -1,8 +1,6 @@
 name: 🐞 Bug Report
 description: File a bug report.
 labels: ['bug', 'triage']
-assignees:
-  - CorentinTh
 body:
   - type: markdown
     attributes:
@@ -41,8 +39,8 @@ body:
     attributes:
       label: Where did you encounter the bug?
       options:
-        - Public app (enclosed.cc)
-        - Documentation website (docs.enclosed.cc)
+        - Public app (enc.hugh.fun)
+        - Documentation source (packages/docs)
         - A self hosted instance
         - Other (installations, docker, etc.)
     validations:

@@ -1,13 +1,20 @@
 {
-  "name": "@enclosed/docs",
+  "name": "@cipherdrop/docs",
   "type": "module",
   "version": "1.16.1",
-  "description": "Documentation website for Enclosed.",
-  "author": "Corentin Thomasset <corentinth@proton.me> (https://corentin.tech)",
+  "description": "Documentation website for CipherDrop.",
+  "author": "HughRyu (https://github.com/HughRyu)",
+  "contributors": [
+    "Corentin Thomasset <corentinth@proton.me> (https://corentin.tech)"
+  ],
   "license": "Apache-2.0",
+  "homepage": "https://enc.hugh.fun",
   "repository": {
     "type": "git",
-    "url": "https://github.com/CorentinTh/enclosed"
+    "url": "https://github.com/HughRyu/CipherDrop"
+  },
+  "bugs": {
+    "url": "https://github.com/HughRyu/CipherDrop/issues"
   },
   "keywords": [],
   "main": "index.js",

@@ -38,7 +38,7 @@ export function TabsList<T extends ValidComponent = 'div'>(props: PolymorphicPro
   return (
     <TabsPrimitive.List
       class={cn(
-        'relative flex rounded-lg bg-muted p-1 text-muted-foreground data-[orientation=vertical]:(flex-col items-stretch) data-[orientation=horizontal]:items-center w-full',
+        'relative flex rounded-full bg-secondary p-1 text-muted-foreground data-[orientation=vertical]:(flex-col items-stretch) data-[orientation=horizontal]:items-center w-full',
         local.class,
       )}
       {...rest}
@@ -76,7 +76,7 @@ export function TabsTrigger<T extends ValidComponent = 'button'>(props: Polymorp
   return (
     <TabsPrimitive.Trigger
       class={cn(
-        'w-full relative z-10 inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-colors disabled:(pointer-events-none opacity-50) data-[selected]:text-foreground peer h-7 outline-none',
+        'w-full relative z-10 inline-flex cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-semibold tracking-[-0.01em] transition-colors duration-200 disabled:(pointer-events-none opacity-50) data-[selected]:text-foreground peer h-8 outline-none',
         local.class,
       )}
       {...rest}
@@ -89,7 +89,7 @@ const tabsIndicatorVariants = cva(
   {
     variants: {
       variant: {
-        block: 'data-[orientation=horizontal]:(bottom-1 left-0 h-[calc(100%-0.5rem)]) data-[orientation=vertical]:(right-1 top-0 w-[calc(100%-0.5rem)]) bg-background shadow rounded-md peer-focus-visible:(ring-1.5 ring-ring ring-offset-2 ring-offset-background outline-none)',
+        block: 'data-[orientation=horizontal]:(bottom-1 left-0 h-[calc(100%-0.5rem)]) data-[orientation=vertical]:(right-1 top-0 w-[calc(100%-0.5rem)]) rounded-full bg-card shadow-[0_6px_18px_-8px_rgba(8,70,45,0.35)] peer-focus-visible:(ring-2 ring-brand/50 ring-offset-2 ring-offset-background outline-none)',
         underline: 'data-[orientation=horizontal]:(-bottom-[1px] left-0 h-2px) data-[orientation=vertical]:(-right-[1px] top-0 w-2px) bg-primary',
       },
     },

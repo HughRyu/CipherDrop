@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "Enclosed",
+    "title": "CipherDrop",
     "description": "发送私密、安全的笔记"
   },
   "insecureContextWarning": {
@@ -24,8 +24,8 @@
     },
     "settings": {
       "documentation": "文档",
-      "cli": "Enclosed CLI",
-      "support": "支持 Enclosed",
+      "cli": "CipherDrop CLI",
+      "support": "支持 CipherDrop",
       "report-bug": "报告错误",
       "logout": "登出",
       "contribute-to-i18n": "贡献翻译"
@@ -38,8 +38,8 @@
     "version": "版本"
   },
   "login": {
-    "title": "登录 Enclosed",
-    "description": "这是一个私有的 Enclosed 实例，输入您的凭据以创建笔记。",
+    "title": "登录 CipherDrop",
+    "description": "这是一个私有的 CipherDrop 实例，输入您的凭据以创建笔记。",
     "email": "电子邮箱",
     "password": "密码",
     "submit": "登录",
@@ -47,7 +47,19 @@
       "invalid-credentials": "无效的电子邮箱或密码。",
       "unknown": "发生未知错误，稍后再试。"
     },
-    "footer": ["没有账户？", "联系实例的拥有者。"]
+    "footer": [
+      "没有账户？",
+      "联系实例的拥有者。"
+    ],
+    "hero": {
+      "title": "私密笔记，封存在一个短链里。",
+      "description": "安心写下想说的话。CipherDrop 在浏览器中完成加密，再把它变成一个可定时过期、阅后即焚的短链接。",
+      "points": {
+        "encrypted": "端到端加密",
+        "ephemeral": "定时过期或阅后即焚",
+        "shortLink": "一个短链接"
+      }
+    }
   },
   "create": {
     "errors": {
@@ -90,14 +102,17 @@
         "description": "将文件拖放到这里以附加到笔记"
       },
       "create": "创建笔记",
-      "creating": "正在创建笔记..."
+      "creating": "正在创建笔记...",
+      "title": "笔记设置"
     },
     "success": {
       "title": "笔记创建成功",
       "description": "您的笔记已创建，您现在可以使用以下链接分享它。",
       "with-deletion": "阅读后笔记将被删除。",
       "copy-link": "复制链接",
-      "copy-success": "链接已复制"
+      "copy-success": "链接已复制",
+      "link-label": "分享链接",
+      "link-note": "# 后面的部分是解密密钥，它不会发送给短链服务，只会交给收件人在浏览器中解密。"
     },
     "qr-code": {
       "title": "在手机上分享此笔记",
@@ -108,6 +123,22 @@
       "download-success": "二维码已下载",
       "copy-svg": "复制 SVG 代码",
       "copy-success": "SVG 代码已复制到剪贴板"
+    },
+    "hero": {
+      "title": "写下、封存，然后发一个短链。",
+      "description": "笔记在离开浏览器前就完成加密。设置有效期，再用一个短链接安全分享。",
+      "badge": "在浏览器内完成加密"
+    },
+    "short-link": {
+      "label": "自定义短码",
+      "description": "留空会自动生成 {{ length }} 位短码，也可以指定自己的 slug。",
+      "placeholder": "自动生成（{{ length }} 位）",
+      "errors": {
+        "too-long": "slug 最多只能有 {{ max }} 个字符。",
+        "invalid": "只能使用小写字母、数字和单词间的单个连字符。",
+        "reserved": "这个 slug 是系统保留名称，请换一个。"
+      },
+      "fallback": "你指定的 slug 已被占用，这条笔记已改用 {{ slug }}。"
     }
   },
   "view": {

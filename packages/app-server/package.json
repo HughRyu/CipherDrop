@@ -1,13 +1,20 @@
 {
-  "name": "@enclosed/app-server",
+  "name": "@cipherdrop/app-server",
   "type": "module",
   "version": "1.16.1",
-  "description": "Enclosed backend server",
-  "author": "Corentin Thomasset <corentinth@proton.me> (https://corentin.tech)",
+  "description": "CipherDrop backend server",
+  "author": "HughRyu (https://github.com/HughRyu)",
+  "contributors": [
+    "Corentin Thomasset <corentinth@proton.me> (https://corentin.tech)"
+  ],
   "license": "Apache-2.0",
+  "homepage": "https://enc.hugh.fun",
   "repository": {
     "type": "git",
-    "url": "https://github.com/CorentinTh/enclosed"
+    "url": "https://github.com/HughRyu/CipherDrop"
+  },
+  "bugs": {
+    "url": "https://github.com/HughRyu/CipherDrop/issues"
   },
   "engines": {
     "node": ">=22.0.0"
@@ -27,8 +34,8 @@
     "script:generate-config-table": "tsx -r dotenv/config src/scripts/generate-config-table.script.ts"
   },
   "dependencies": {
+    "@cipherdrop/lib": "workspace:*",
     "@corentinth/chisels": "catalog:",
-    "@enclosed/lib": "workspace:*",
     "@hono/node-server": "^2.1.5",
     "bcryptjs": "^2.4.3",
     "date-fns": "^4.0.0",

@@ -205,15 +205,18 @@ importers:
 
   packages/app-client:
     dependencies:
+      '@cipherdrop/lib':
+        specifier: workspace:*
+        version: link:../lib
       '@corentinth/chisels':
         specifier: 'catalog:'
         version: 1.2.1
-      '@enclosed/lib':
-        specifier: workspace:*
-        version: link:../lib
-      '@fontsource/inter':
-        specifier: ^5.3.0
-        version: 5.3.0
+      '@fontsource-variable/manrope':
+        specifier: ^5.3.2
+        version: 5.3.2
+      '@fontsource-variable/newsreader':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@kobalte/core':
         specifier: ^0.13.4
         version: 0.13.9(solid-js@1.9.17)
@@ -296,12 +299,12 @@ importers:
 
   packages/app-server:
     dependencies:
+      '@cipherdrop/lib':
+        specifier: workspace:*
+        version: link:../lib
       '@corentinth/chisels':
         specifier: 'catalog:'
         version: 1.2.1
-      '@enclosed/lib':
-        specifier: workspace:*
-        version: link:../lib
       '@hono/node-server':
         specifier: ^2.1.5
         version: 2.1.5(hono@4.13.13)
@@ -387,7 +390,7 @@ importers:
 
   packages/cli:
     dependencies:
-      '@enclosed/lib':
+      '@cipherdrop/lib':
         specifier: workspace:*
         version: link:../lib
       '@inquirer/prompts':
@@ -512,12 +515,12 @@ importers:
 
   packages/lib:
     dependencies:
+      '@cipherdrop/crypto':
+        specifier: workspace:*
+        version: link:../crypto
       '@corentinth/chisels':
         specifier: 'catalog:'
         version: 1.2.1
-      '@enclosed/crypto':
-        specifier: workspace:*
-        version: link:../crypto
       cbor-x:
         specifier: ^1.6.0
         version: 1.6.0
@@ -1851,8 +1854,11 @@ packages:
   '@floating-ui/utils@0.2.8':
     resolution: {integrity: sha512-kym7SodPp8/wloecOpcmSnWJsK7M0E5Wg8UcFA+uO4B9s5d0ywXOEro/8HM9x0rW+TljRzul/14UYz3TleT3ig==}
 
-  '@fontsource/inter@5.3.0':
-    resolution: {integrity: sha512-RofMylZmjlJEfELXeNHFWBRcSs75rGU/6bV2S2jfnvv/3rPXPGe0LgUJTklcHZ9lM4OZmAVFhcJPnACfb91A3g==}
+  '@fontsource-variable/manrope@5.3.2':
+    resolution: {integrity: sha512-j5bkPIJfdCdwLbeqxTn+/eCWEA5MYDC47nQTQI55OaXT6JfjjeHZpSkFpVsEVHaZC9DU63RITWnw0UDoro6raw==}
+
+  '@fontsource-variable/newsreader@5.3.1':
+    resolution: {integrity: sha512-4Q0C5ZKVhL2s6H89ZGsbqdSkA7mc4mcbjw1281TLggSU5ukNrCmF4Ut+4FQmirV/uXzqJ8bw68oe6xRs+tDf3A==}
 
   '@hono/node-server@2.1.5':
     resolution: {integrity: sha512-MgP/I06GdvsilDspMk/qmRzpk8LOUStP6jFAbSRi40W09DhoyUn+Mj7eyKICPqeYKybOjVFLVIAQzvu1bfIa7Q==}
@@ -6673,7 +6679,9 @@ snapshots:
 
   '@floating-ui/utils@0.2.8': {}
 
-  '@fontsource/inter@5.3.0': {}
+  '@fontsource-variable/manrope@5.3.2': {}
+
+  '@fontsource-variable/newsreader@5.3.1': {}
 
   '@hono/node-server@2.1.5(hono@4.13.13)':
     dependencies:
@@ -6898,7 +6906,7 @@ snapshots:
   '@jridgewell/source-map@0.3.6':
     dependencies:
       '@jridgewell/gen-mapping': 0.3.8
-      '@jridgewell/trace-mapping': 0.3.25
+      '@jridgewell/trace-mapping': 0.3.31
     optional: true
 
   '@jridgewell/sourcemap-codec@1.5.0': {}

@@ -1,81 +1,38 @@
-# Enclosed CLI
+# CipherDrop CLI
 
-This package contains the CLI for [Enclosed](https://enclosed.cc), an open-source project that aims to provide a simple and secure way to share e2e encrypted notes.
+Command-line client for [CipherDrop](https://enc.hugh.fun) — create and open end-to-end encrypted notes from a terminal.
 
-## Getting Started
+> The CLI lives in this fork's workspace as `@cipherdrop/cli`. Build it locally until a package release is published.
 
-To install the CLI, run the following command:
-
-### Create a note
+## Build locally
 
 ```bash
-# Basic usage
-enclosed create "Hello, World!"
-
-# Using stdin
-cat file.txt | enclosed create
-
-# With full options
-enclosed create --deleteAfterReading --password "password" --ttl 3600 "Hello, World!"
-```
-
-### Configure the enclosed instance to use
-
-```bash
-# By default, the CLI uses the public instance at enclosed.cc
-enclosed config set instance-url https://enclosed.cc
+pnpm --filter @cipherdrop/crypto build
+pnpm --filter @cipherdrop/lib build
+pnpm --filter @cipherdrop/cli build
+node packages/cli/bin/cipherdrop.mjs --help
 ```
 
 ## Usage
 
 ```bash
-enclosed <command> [options]
+# Create a note
+cipherdrop create "Hello, World!"
+cat file.txt | cipherdrop create --stdin
+
+# Attach files and enable security options
+cipherdrop create --file notes.txt --deleteAfterReading --password "secret" --ttl 3600 "Hello"
+
+# Read a note
+cipherdrop view <note-url>
 ```
 
-### Create a note
+The default instance is `https://enc.hugh.fun`. Point the CLI at another CipherDrop server with:
 
 ```bash
-# Basic usage
-enclosed create "Hello, World!"
-
-# Using stdin
-cat file.txt | enclosed create --stdin
-# or
-cat file.txt | enclosed create -s
-
-# To add files as attachments
-enclosed create --file file1.txt --file file2.txt "Hello, World!"
-
-# With full options
-enclosed create --file file1.txt --deleteAfterReading --password "password" --ttl 3600 "Hello, World!"
-
-# Get more information about the command
-enclosed create --help
-# or
-enclosed create -h
-```
-
-### View a note
-
-```bash
-# The password will be prompted if the note is password-protected
-enclosed view <note-url>
-
-# Or you can provide the password directly
-enclosed view --password "password" <note-url>
-```
-
-### Configure the enclosed instance to use
-
-```bash
-# By default, the CLI uses the public instance at enclosed.cc
-enclosed config set instance-url https://enclosed.cc
+cipherdrop config set instance-url https://your-cipherdrop.example.com
 ```
 
 ## License
 
-This project is licensed under the Apache 2.0 License. See the [LICENSE](./LICENSE) file for more information.
-
-## Credits and Acknowledgements
-
-This project is crafted with ❤️ by [Corentin Thomasset](https://corentin.tech).
+Apache License 2.0. See the repository [LICENSE](../../LICENSE) and [NOTICE](../../NOTICE). The CLI is derived from the original Enclosed project by Corentin Thomasset.

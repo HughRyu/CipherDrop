@@ -8,7 +8,7 @@ export function Card(props: ComponentProps<'div'>) {
   return (
     <div
       class={cn(
-        'rounded-xl border bg-card text-card-foreground shadow',
+        'rounded-[28px] border border-[var(--line-soft)] bg-card text-card-foreground shadow-[var(--shadow-card)]',
         local.class,
       )}
       {...rest}

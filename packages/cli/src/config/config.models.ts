@@ -5,7 +5,7 @@ import { configDefinition } from './config.constants';
 export { createConfigBindings, deleteConfig, getConfig, resetConfig, setConfig };
 
 type ConfigKey = keyof typeof configDefinition | (string & {});
-const config = new Conf<Record<ConfigKey, string>>({ projectName: 'enclosed' });
+const config = new Conf<Record<ConfigKey, string>>({ projectName: 'cipherdrop' });
 
 function setConfig({ key, value }: { key: ConfigKey ; value: string }) {
   const definition = configDefinition[key as keyof typeof configDefinition];

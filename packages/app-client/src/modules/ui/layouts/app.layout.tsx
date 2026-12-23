@@ -6,6 +6,7 @@ import { useI18n } from '@/modules/i18n/i18n.provider';
 import { useNoteContext } from '@/modules/notes/notes.context';
 import { cn } from '@/modules/shared/style/cn';
 import { useThemeStore } from '@/modules/theme/theme.store';
+import { BrandMark } from '@/modules/ui/components/brand-mark';
 import { Button } from '@/modules/ui/components/button';
 import { DropdownMenu } from '@kobalte/core/dropdown-menu';
 
@@ -19,15 +20,15 @@ const ThemeSwitcher: Component = () => {
 
   return (
     <>
-      <DropdownMenuItem onClick={() => themeStore.setColorMode({ mode: 'light' })} class="flex items-center gap-2 cursor-pointer">
+      <DropdownMenuItem onClick={() => themeStore.setColorMode({ mode: 'light' })} class="flex items-center gap-2.5 cursor-pointer">
         <div class="i-tabler-sun text-lg"></div>
         {t('navbar.theme.light-mode')}
       </DropdownMenuItem>
-      <DropdownMenuItem onClick={() => themeStore.setColorMode({ mode: 'dark' })} class="flex items-center gap-2 cursor-pointer">
+      <DropdownMenuItem onClick={() => themeStore.setColorMode({ mode: 'dark' })} class="flex items-center gap-2.5 cursor-pointer">
         <div class="i-tabler-moon text-lg"></div>
         {t('navbar.theme.dark-mode')}
       </DropdownMenuItem>
-      <DropdownMenuItem onClick={() => themeStore.setColorMode({ mode: 'system' })} class="flex items-center gap-2 cursor-pointer">
+      <DropdownMenuItem onClick={() => themeStore.setColorMode({ mode: 'system' })} class="flex items-center gap-2.5 cursor-pointer">
         <div class="i-tabler-device-laptop text-lg"></div>
         {t('navbar.theme.system-mode')}
       </DropdownMenuItem>
@@ -45,7 +46,7 @@ const LanguageSwitcher: Component = () => {
   return (
     <>
       {locales.map(locale => (
-        <DropdownMenuItem onClick={() => setLocale(locale.key)} class={cn('cursor-pointer', { 'font-bold': getLocale() === locale.key })}>
+        <DropdownMenuItem onClick={() => setLocale(locale.key)} class={cn('cursor-pointer', { 'font-bold text-brand-strong': getLocale() === locale.key })}>
           <span translate="no" lang={getLocale() === locale.key ? undefined : locale.key}>
             {locale.name}
           </span>
@@ -61,7 +62,7 @@ const LanguageSwitcher: Component = () => {
 
       <DropdownMenuSeparator />
 
-      <DropdownMenuItem as="a" class="flex items-center gap-2 cursor-pointer" target="_blank" rel="noopener noreferrer" href="https://github.com/CorentinTh/enclosed/tree/main/packages/app-client/src/locales">
+      <DropdownMenuItem as="a" class="flex items-center gap-2 cursor-pointer" target="_blank" rel="noopener noreferrer" href="https://github.com/HughRyu/CipherDrop/tree/main/packages/app-client/src/locales">
         {t('navbar.settings.contribute-to-i18n')}
         <div class="i-tabler-external-link text-lg text-muted-foreground"></div>
       </DropdownMenuItem>
@@ -86,42 +87,48 @@ export const Navbar: Component = () => {
   const getShouldShowNewNoteButton = () => config.isAuthenticationRequired ? authStore.getIsAuthenticated() : true;
 
   return (
-    <div class="border-b border-border bg-surface">
-      <div class="flex items-center justify-between px-6 py-3 mx-auto max-w-1200px">
-        <div class="flex items-baseline gap-4">
-          <Button variant="link" class="text-lg font-semibold border-b border-transparent hover:(no-underline !border-border) h-auto py-0 px-1 ml--1 rounded-none !transition-border-color-250" onClick={newNoteClicked}>
-            {t('app.title')}
-          </Button>
-
-          <span class="text-muted-foreground hidden sm:block">
-            {t('app.description')}
+    <div class="site-nav">
+      <div class="nav-shell">
+        <button
+          type="button"
+          onClick={newNoteClicked}
+          class="group flex min-w-0 cursor-pointer items-center gap-3 rounded-full pr-2 text-left outline-none focus-visible:(ring-2 ring-brand/60 ring-offset-2 ring-offset-background)"
+          aria-label={t('app.title')}
+        >
+          <BrandMark />
+          <span class="min-w-0">
+            <span class="block truncate text-[17px] font-extrabold leading-tight tracking-[-0.04em] text-foreground">
+              {t('app.title')}
+            </span>
+            <span class="hidden truncate text-[11px] font-medium tracking-[0.005em] text-muted-foreground sm:block">
+              {t('app.description')}
+            </span>
           </span>
-        </div>
+        </button>
 
-        <div class="flex gap-2 items-center">
-
+        <div class="flex items-center gap-1 sm:gap-1.5">
           {getShouldShowNewNoteButton() && (
-            <Button variant="secondary" onClick={newNoteClicked}>
-              <div class="i-tabler-plus mr-1 text-muted-foreground"></div>
-              {t('navbar.new-note')}
+            <Button variant="default" class="h-10 px-3.5 sm:px-5 text-[13px]" onClick={newNoteClicked}>
+              <div class="i-tabler-plus mr-1 text-base"></div>
+              <span class="hidden sm:inline">{t('navbar.new-note')}</span>
             </Button>
           )}
 
-          <Button variant="ghost" class="text-lg px-0 size-9 hidden md:inline-flex" as={A} href="https://github.com/CorentinTh/enclosed" target="_blank" rel="noopener noreferrer" aria-label={t('navbar.github-repository')}>
+          <Button variant="ghost" class="hidden size-10 rounded-full px-0 text-lg md:inline-flex" as={A} href="https://github.com/HughRyu/CipherDrop" target="_blank" rel="noopener noreferrer" aria-label={t('navbar.github-repository')}>
             <div class="i-tabler-brand-github"></div>
           </Button>
 
           <DropdownMenu>
-            <DropdownMenuTrigger as={Button} class="text-lg px-0 size-9 hidden md:inline-flex" variant="ghost" aria-label={t('navbar.change-theme')}>
+            <DropdownMenuTrigger as={Button} class="hidden size-10 rounded-full px-0 text-lg md:inline-flex" variant="ghost" aria-label={t('navbar.change-theme')}>
               <div classList={{ 'i-tabler-moon': themeStore.getColorMode() === 'dark', 'i-tabler-sun': themeStore.getColorMode() === 'light' }}></div>
             </DropdownMenuTrigger>
-            <DropdownMenuContent class="w-42">
+            <DropdownMenuContent class="w-44">
               <ThemeSwitcher />
             </DropdownMenuContent>
           </DropdownMenu>
 
           <DropdownMenu>
-            <DropdownMenuTrigger as={Button} class="text-lg px-0 size-9 hidden md:inline-flex" variant="ghost" aria-label={t('navbar.language')}>
+            <DropdownMenuTrigger as={Button} class="hidden size-10 rounded-full px-0 text-lg md:inline-flex" variant="ghost" aria-label={t('navbar.language')}>
               <div class="i-custom-language size-4"></div>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
@@ -130,22 +137,20 @@ export const Navbar: Component = () => {
           </DropdownMenu>
 
           <DropdownMenu>
-
-            <DropdownMenuTrigger as={Button} class="text-lg px-0 size-9" variant="ghost" aria-label={t('navbar.menu-icon')}>
+            <DropdownMenuTrigger as={Button} class="size-10 rounded-full px-0 text-lg" variant="ghost" aria-label={t('navbar.menu-icon')}>
               <div class="i-tabler-dots-vertical hidden md:block"></div>
               <div class="i-tabler-menu-2 block md:hidden"></div>
             </DropdownMenuTrigger>
 
-            <DropdownMenuContent class="w-46">
-
+            <DropdownMenuContent class="w-52">
               {/* Mobile only items */}
-              <DropdownMenuItem as="a" class="flex items-center gap-2 cursor-pointer md:hidden" target="_blank" href="https://github.com/CorentinTh/enclosed" rel="noopener noreferrer">
+              <DropdownMenuItem as="a" class="flex items-center gap-2.5 cursor-pointer md:hidden" target="_blank" href="https://github.com/HughRyu/CipherDrop" rel="noopener noreferrer">
                 <div class="i-tabler-brand-github text-lg"></div>
                 {t('navbar.github')}
               </DropdownMenuItem>
 
               <DropdownMenuSub>
-                <DropdownMenuSubTrigger as="a" class="flex items-center gap-2 md:hidden" aria-label={t('navbar.change-theme')}>
+                <DropdownMenuSubTrigger as="a" class="flex items-center gap-2.5 md:hidden" aria-label={t('navbar.change-theme')}>
                   <div class="text-lg" classList={{ 'i-tabler-moon': themeStore.getColorMode() === 'dark', 'i-tabler-sun': themeStore.getColorMode() === 'light' }}></div>
                   {t('navbar.theme.theme')}
                 </DropdownMenuSubTrigger>
@@ -153,11 +158,10 @@ export const Navbar: Component = () => {
                 <DropdownMenuSubContent>
                   <ThemeSwitcher />
                 </DropdownMenuSubContent>
-
               </DropdownMenuSub>
 
               <DropdownMenuSub>
-                <DropdownMenuSubTrigger as="a" class="flex items-center text-medium gap-2 md:hidden" aria-label={t('navbar.change-language')}>
+                <DropdownMenuSubTrigger as="a" class="flex items-center gap-2.5 md:hidden" aria-label={t('navbar.change-language')}>
                   <div class="i-custom-language size-4"></div>
                   {t('navbar.language')}
                 </DropdownMenuSubTrigger>
@@ -167,38 +171,31 @@ export const Navbar: Component = () => {
               </DropdownMenuSub>
 
               {/* Default items */}
-              <DropdownMenuItem as="a" class="flex items-center gap-2 cursor-pointer" target="_blank" href={buildDocUrl({ path: '/' })}>
+              <DropdownMenuItem as="a" class="flex items-center gap-2.5 cursor-pointer" target="_blank" href={buildDocUrl({ path: '/#readme' })}>
                 <div class="i-tabler-file-text text-lg"></div>
                 {t('navbar.settings.documentation')}
               </DropdownMenuItem>
 
-              <DropdownMenuItem as="a" class="flex items-center gap-2 cursor-pointer" target="_blank" href={buildDocUrl({ path: '/integrations/cli' })}>
+              <DropdownMenuItem as="a" class="flex items-center gap-2.5 cursor-pointer" target="_blank" href={buildDocUrl({ path: '/blob/main/packages/cli/README.md' })}>
                 <div class="i-tabler-terminal text-lg"></div>
                 {t('navbar.settings.cli')}
               </DropdownMenuItem>
 
-              <DropdownMenuItem as="a" class="flex items-center gap-2 cursor-pointer" target="_blank" href="https://github.com/CorentinTh/enclosed/issues/new/choose" rel="noopener noreferrer">
+              <DropdownMenuItem as="a" class="flex items-center gap-2.5 cursor-pointer" target="_blank" href="https://github.com/HughRyu/CipherDrop/issues/new/choose" rel="noopener noreferrer">
                 <div class="i-tabler-bug text-lg"></div>
                 {t('navbar.settings.report-bug')}
-              </DropdownMenuItem>
-
-              <DropdownMenuItem as="a" class="flex items-center gap-2 cursor-pointer" target="_blank" href="https://buymeacoffee.com/cthmsst" rel="noopener noreferrer">
-                <div class="i-tabler-pig-money text-lg"></div>
-                {t('navbar.settings.support')}
               </DropdownMenuItem>
 
               {config.isAuthenticationRequired && authStore.getIsAuthenticated() && (
                 <>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem class="flex items-center gap-2 cursor-pointer" onClick={() => authStore.logout()}>
+                  <DropdownMenuItem class="flex items-center gap-2.5 cursor-pointer text-red-600 dark:text-red-300 focus:(bg-red-500/8 text-red-600)" onClick={() => authStore.logout()}>
                     <div class="i-tabler-logout text-lg"></div>
                     {t('navbar.settings.logout')}
                   </DropdownMenuItem>
                 </>
               )}
-
             </DropdownMenuContent>
-
           </DropdownMenu>
         </div>
       </div>
@@ -210,30 +207,28 @@ export const Footer: Component = () => {
   const { t } = useI18n();
 
   return (
-    <div class="bg-surface border-t border-border py-6 px-6 text-center text-muted-foreground flex flex-col sm:flex-row items-center justify-center gap-1">
-      <div>
-        {t('footer.crafted-by')}
-        {' '}
-        <Button variant="link" as="a" href="https://corentin.tech" target="_blank" class="p-0 text-muted-foreground underline hover:text-primary transition font-normal h-auto">Corentin Thomasset</Button>
-        .
-      </div>
-      <div>
-        {t('footer.source-code')}
-        {' '}
-        <Button variant="link" as="a" href="https://github.com/CorentinTh/enclosed" target="_blank" class="p-0 text-muted-foreground underline hover:text-primary transition font-normal h-auto">{t('footer.github')}</Button>
-        .
-      </div>
-
-      <div>
-        {t('footer.version')}
-        {' '}
-        <Button variant="link" as="a" href={`https://github.com/CorentinTh/enclosed/tree/v${buildTimeConfig.enclosedVersion}`} target="_blank" class="p-0 text-muted-foreground underline hover:text-primary transition font-normal h-auto">
+    <footer class="mt-8 px-6 pb-9 pt-3 text-center text-[11px] font-medium text-muted-foreground/75">
+      <div class="mx-auto flex max-w-4xl flex-col items-center justify-center gap-1.5 sm:flex-row sm:flex-wrap sm:gap-x-4">
+        <div>
+          {t('footer.crafted-by')}
+          {' '}
+          <a href="https://corentin.tech" target="_blank" rel="noopener noreferrer" class="text-muted-foreground transition-colors hover:text-brand-strong">Corentin Thomasset</a>
+        </div>
+        <span class="hidden text-border sm:inline">/</span>
+        <div>
+          {t('footer.source-code')}
+          {' '}
+          <a href="https://github.com/HughRyu/CipherDrop" target="_blank" rel="noopener noreferrer" class="text-muted-foreground transition-colors hover:text-brand-strong">{t('footer.github')}</a>
+        </div>
+        <span class="hidden text-border sm:inline">/</span>
+        <a href={`https://github.com/HughRyu/CipherDrop/tree/v${buildTimeConfig.cipherdropVersion}`} target="_blank" rel="noopener noreferrer" class="text-muted-foreground transition-colors hover:text-brand-strong">
+          {t('footer.version')}
+          {' '}
           v
-          {buildTimeConfig.enclosedVersion}
-        </Button>
-
+          {buildTimeConfig.cipherdropVersion}
+        </a>
       </div>
-    </div>
+    </footer>
   );
 };
 
@@ -245,13 +240,13 @@ export const AppLayout: ParentComponent = (props) => {
   const { t } = useI18n();
 
   return (
-    <div class="flex flex-col h-screen min-h-0">
+    <div class="flex min-h-screen flex-col">
       <Show when={!getIsSecureContext()}>
-        <div class="bg-warning px-6 py-2 text-center gap-2 justify-center bg-op-20 text-warning text-pretty">
-          <div class="i-tabler-alert-triangle text-base hidden lg:inline-block vertical-mid mr-2"></div>
+        <div class="relative z-40 bg-warning/15 px-6 py-2.5 text-center text-xs font-medium text-warning">
+          <div class="i-tabler-alert-triangle mr-1.5 hidden text-base align-middle lg:inline-block"></div>
           {t('insecureContextWarning.description')}
           {' '}
-          <a href={buildDocUrl({ path: '/self-hosting/troubleshooting#why-do-i-see-a-warning-about-insecure-connexion' })} target="_blank" rel="noopener noreferrer" class="underline hover:text-primary transition">
+          <a href={buildDocUrl({ path: '/blob/main/packages/docs/src/self-hosting/troubleshooting.md#why-do-i-see-a-warning-about-insecure-connexion' })} target="_blank" rel="noopener noreferrer" class="underline decoration-warning/40 underline-offset-2 hover:text-primary">
             {t('insecureContextWarning.learn-more')}
           </a>
         </div>
@@ -259,10 +254,9 @@ export const AppLayout: ParentComponent = (props) => {
 
       <Navbar />
 
-      <div class="flex-1 pb-20 ">{props.children}</div>
+      <main class="relative flex-1 pb-4">{props.children}</main>
 
       <Footer />
-
     </div>
   );
 };

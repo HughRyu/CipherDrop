@@ -22,10 +22,10 @@ COPY . .
 ENV PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
 
 # Build the apps
-RUN pnpm --filter @enclosed/crypto run build && \
-    pnpm --filter @enclosed/lib run build && \
-    pnpm --filter @enclosed/app-client run build && \
-    pnpm --filter @enclosed/app-server run build:node
+RUN pnpm --filter @cipherdrop/crypto run build && \
+    pnpm --filter @cipherdrop/lib run build && \
+    pnpm --filter @cipherdrop/app-client run build && \
+    pnpm --filter @cipherdrop/app-server run build:node
 
 # Production image 
 FROM node:26.12.1-alpine@sha256:40cd011b55415bc894e45b02fdd5a5dfde056921b7d23a64c74f80497af48797

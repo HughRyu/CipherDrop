@@ -1,29 +1,34 @@
-# NPM Package
+# Workspace libraries
 
-::: warning
-This page is a work in progress.
+CipherDrop keeps its reusable encryption and note logic in two workspace packages:
+
+- `@cipherdrop/crypto` — cross-runtime AES-GCM and PBKDF2 primitives for Node.js and browsers.
+- `@cipherdrop/lib` — create, encrypt, store, fetch, and decrypt notes.
+
+::: info Local workspace packages
+These packages are renamed for the CipherDrop fork and are not yet published to npm under the `@cipherdrop` scope. Build them from the monorepo.
+```bash
+pnpm --filter @cipherdrop/crypto build
+pnpm --filter @cipherdrop/lib build
+```
 :::
 
-The Enclosed lib is available as an npm package. You can use it to create and manage Enclosed notes.
+## Example
 
-## Installation
+```ts
+import { createNote } from '@cipherdrop/lib';
 
-You can install the Enclosed Lib using npm, yarn, or pnpm.
+const { noteUrl } = await createNote({
+  content: 'Hello, World!',
+  ttlInSeconds: 3600,
+  deleteAfterReading: true,
+});
 
-### Using npm
-
-```bash
-npm install -g @enclosed/lib
+console.log(noteUrl);
 ```
 
-### Using yarn
+The encryption key is embedded in the returned URL's hash fragment and never sent to the server.
 
-```bash
-yarn global add @enclosed/lib
-```
+## License
 
-### Using pnpm
-
-```bash
-pnpm add -g @enclosed/lib
-```
+Apache License 2.0. See `LICENSE` and `NOTICE` in the repository root.

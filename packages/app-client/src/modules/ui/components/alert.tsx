@@ -8,12 +8,12 @@ import { cva } from 'class-variance-authority';
 import { splitProps } from 'solid-js';
 
 export const alertVariants = cva(
-  'relative w-full rounded-lg border px-4 py-3 text-sm [&:has(svg)]:pl-11 [&>svg+div]:translate-y-[-3px] [&>svg]:(absolute left-4 top-4 text-foreground)',
+  'relative w-full rounded-2xl border px-4 py-3 text-sm [&:has(svg)]:pl-11 [&>svg+div]:translate-y-[-3px] [&>svg]:(absolute left-4 top-4 text-foreground)',
   {
     variants: {
       variant: {
-        default: 'bg-background text-foreground',
-        destructive: 'border-destructive/50 text-destructive dark:border-destructive [&>svg]:text-destructive',
+        default: 'border-[var(--line-soft)] bg-[var(--field-bg)] text-foreground',
+        destructive: 'border-red-500/20 bg-red-500/8 text-red-700 dark:(border-red-400/20 bg-red-400/10 text-red-300) [&>svg]:text-red-500',
       },
     },
     defaultVariants: {

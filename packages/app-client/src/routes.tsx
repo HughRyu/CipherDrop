@@ -32,12 +32,12 @@ export function getRoutes(): RouteDefinition[] {
         {
           path: '*404',
           component: () => (
-            <div class="flex flex-col items-center justify-center mt-6">
-              <div class="text-3xl font-light text-muted-foreground">404</div>
-              <h1 class="font-semibold text-lg my-2">Page Not Found</h1>
-              <p class="text-muted-foreground">The page you are looking for does not exist.</p>
-              <p class="text-muted-foreground">Please check the URL and try again.</p>
-              <Button as={A} href="/" class="mt-4" variant="secondary">
+            <div class="page-reveal mx-auto mt-12 flex max-w-[480px] flex-col items-center px-6 text-center">
+              <div class="font-serif text-[88px] italic leading-none text-brand/70">404</div>
+              <h1 class="mt-3 text-[28px] font-extrabold tracking-[-0.04em] text-foreground">Page Not Found</h1>
+              <p class="mt-3 text-[14px] leading-6 text-muted-foreground">The page you are looking for does not exist.</p>
+              <p class="text-[14px] leading-6 text-muted-foreground">Please check the URL and try again.</p>
+              <Button as={A} href="/" class="mt-6" variant="default">
                 <div class="i-tabler-arrow-left mr-2"></div>
                 Go back home
               </Button>

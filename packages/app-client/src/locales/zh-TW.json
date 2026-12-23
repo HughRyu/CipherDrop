@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "Enclosed",
+    "title": "CipherDrop",
     "description": "傳送私密且安全的筆記"
   },
   "insecureContextWarning": {
@@ -24,8 +24,8 @@
     },
     "settings": {
       "documentation": "文件",
-      "cli": "Enclosed CLI",
-      "support": "支持 Enclosed",
+      "cli": "CipherDrop CLI",
+      "support": "支持 CipherDrop",
       "report-bug": "報告錯誤",
       "logout": "登出",
       "contribute-to-i18n": "貢獻國際化語言"
@@ -38,8 +38,8 @@
     "version": "版本"
   },
   "login": {
-    "title": "登入 Enclosed",
-    "description": "這是一個私人實例的 Enclosed。請輸入您的憑證以創建筆記。",
+    "title": "登入 CipherDrop",
+    "description": "這是一個私人實例的 CipherDrop。請輸入您的憑證以創建筆記。",
     "email": "電子郵件",
     "password": "密碼",
     "submit": "登入",
@@ -50,7 +50,16 @@
     "footer": [
       "沒有帳戶嗎？",
       "聯繫網站擁有者。"
-    ]
+    ],
+    "hero": {
+      "title": "私密筆記，封存在一個短連結裡。",
+      "description": "安心寫下想說的話。CipherDrop 在瀏覽器中完成加密，再把它變成一個可定時過期、閱後即焚的短連結。",
+      "points": {
+        "encrypted": "端對端加密",
+        "ephemeral": "定時過期或閱後即焚",
+        "shortLink": "一個短連結"
+      }
+    }
   },
   "create": {
     "errors": {
@@ -93,14 +102,17 @@
         "description": "將檔案拖放到此處以附加到筆記"
       },
       "create": "創建筆記",
-      "creating": "創建筆記中..."
+      "creating": "創建筆記中...",
+      "title": "筆記設定"
     },
     "success": {
       "title": "筆記創建成功",
       "description": "您的筆記已創建。您現在可以使用以下連結分享它。",
       "with-deletion": "筆記將在閱讀後刪除。",
       "copy-link": "複製連結",
-      "copy-success": "連結已複製"
+      "copy-success": "連結已複製",
+      "link-label": "分享連結",
+      "link-note": "# 後面的部分是解密金鑰，它不會傳送給短網址服務，只會交給收件人在瀏覽器中解密。"
     },
     "qr-code": {
       "title": "在行動裝置上分享此筆記",
@@ -111,6 +123,22 @@
       "download-success": "QR 碼已下載",
       "copy-svg": "複製 SVG 碼",
       "copy-success": "SVG 已複製到剪貼板"
+    },
+    "hero": {
+      "title": "寫下、封存，然後傳一個短連結。",
+      "description": "筆記在離開瀏覽器前就完成加密。設定有效期，再用一個短連結安全分享。",
+      "badge": "在瀏覽器內完成加密"
+    },
+    "short-link": {
+      "label": "自訂短碼",
+      "description": "留空會自動產生 {{ length }} 位短碼，也可以指定自己的 slug。",
+      "placeholder": "自動產生（{{ length }} 位）",
+      "errors": {
+        "too-long": "slug 最多只能有 {{ max }} 個字元。",
+        "invalid": "只能使用小寫字母、數字和單字間的單個連字號。",
+        "reserved": "這個 slug 是系統保留名稱，請換一個。"
+      },
+      "fallback": "你指定的 slug 已被占用，這則筆記已改用 {{ slug }}。"
     }
   },
   "view": {

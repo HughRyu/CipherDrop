@@ -1,14 +1,21 @@
 {
-  "name": "@enclosed/deploy-cloudflare",
+  "name": "@cipherdrop/deploy-cloudflare",
   "version": "1.16.1",
   "description": "Deploy scripts for Cloudflare Pages",
   "license": "Apache-2.0",
-  "author": "Corentin Thomasset <corentinth@proton.me> (https://corentin.tech)",
+  "author": "HughRyu (https://github.com/HughRyu)",
   "repository": {
     "type": "git",
-    "url": "https://github.com/CorentinTh/enclosed"
+    "url": "https://github.com/HughRyu/CipherDrop"
   },
   "scripts": {
     "build": "./build.sh"
+  },
+  "contributors": [
+    "Corentin Thomasset <corentinth@proton.me> (https://corentin.tech)"
+  ],
+  "homepage": "https://enc.hugh.fun",
+  "bugs": {
+    "url": "https://github.com/HughRyu/CipherDrop/issues"
   }
 }

@@ -1,15 +1,15 @@
 import process from 'node:process';
 import { defineConfig } from 'vitepress';
 import { getPlausibleScripts } from './plausible';
-import { githubIcon, xIcon } from './theme/icons';
+import { githubIcon } from './theme/icons';
 
 const basePath = process.env.DOCS_BASE_PATH; // undefined for root /
 
-const createAbsoluteUrl = (path: string) => `https://enclosed.cc/${path.replace(/(^\/$)/g, '')}`;
+const createAbsoluteUrl = (path: string) => `https://enc.hugh.fun/${path.replace(/(^\/$)/g, '')}`;
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
-  title: 'Enclosed',
+  title: 'CipherDrop',
   description: 'Send private and secure notes',
   base: basePath,
   lang: 'en-US',
@@ -26,27 +26,25 @@ export default defineConfig({
   },
 
   head: [
-    ['meta', { name: 'author', content: 'Corentin Thomasset' }],
-    ['meta', { name: 'keywords', content: 'Enclosed, notes, secure, private, encrypted, self-hosted' }],
+    ['meta', { name: 'author', content: 'HughRyu' }],
+    ['meta', { name: 'keywords', content: 'CipherDrop, notes, secure, private, encrypted, self-hosted' }],
     ['link', { rel: 'icon', href: '/favicon.ico' }],
     ['link', { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }],
     ['link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' }],
     ['link', { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png' }],
 
-    ['meta', { name: 'theme-color', content: '#ffffff' }],
+    ['meta', { name: 'theme-color', content: '#f5faf7' }],
 
-    ['meta', { name: 'og:title', content: 'Enclosed documentation' }],
+    ['meta', { name: 'og:title', content: 'CipherDrop documentation' }],
     ['meta', { name: 'og:description', content: 'Send private and secure notes' }],
     ['meta', { name: 'og:image', content: createAbsoluteUrl('og-image.png') }],
-    ['meta', { name: 'og:url', content: 'https://enclosed.cc' }],
+    ['meta', { name: 'og:url', content: 'https://enc.hugh.fun' }],
     ['meta', { name: 'og:type', content: 'website' }],
-    ['meta', { name: 'og:site_name', content: 'Enclosed' }],
+    ['meta', { name: 'og:site_name', content: 'CipherDrop' }],
     ['meta', { name: 'og:locale', content: 'en_US' }],
 
     ['meta', { name: 'twitter:card', content: 'summary' }],
-    ['meta', { name: 'twitter:site', content: '@cthmsst' }],
-    ['meta', { name: 'twitter:creator', content: '@cthmsst' }],
-    ['meta', { name: 'twitter:title', content: 'Enclosed documentation' }],
+    ['meta', { name: 'twitter:title', content: 'CipherDrop documentation' }],
     ['meta', { name: 'twitter:description', content: 'Send private and secure notes' }],
     ['meta', { name: 'twitter:image', content: createAbsoluteUrl('og-image.png') }],
 
@@ -61,16 +59,16 @@ export default defineConfig({
       alt: 'Logo',
     },
 
-    siteTitle: 'Enclosed - DOCS',
+    siteTitle: 'CipherDrop - DOCS',
 
     // https://vitepress.dev/reference/default-theme-config
     nav: [
-      { text: 'Enclosed App', link: 'https://enclosed.cc' },
+      { text: 'CipherDrop App', link: 'https://enc.hugh.fun' },
     ],
 
     sidebar: [
       {
-        text: 'Enclosed',
+        text: 'CipherDrop',
         items: [
           { text: 'Introduction', link: '/' },
           { text: 'How it works?', link: '/how-it-works' },
@@ -81,7 +79,6 @@ export default defineConfig({
         items: [
           { text: 'Using Docker', link: '/self-hosting/docker' },
           { text: 'Using Docker Compose', link: '/self-hosting/docker-compose' },
-          { text: 'Deploy on other platforms', link: '/self-hosting/other-platforms' },
           { text: 'Configuration', link: '/self-hosting/configuration' },
           { text: 'Troubleshooting', link: '/self-hosting/troubleshooting' },
         ],
@@ -98,23 +95,21 @@ export default defineConfig({
         text: 'Resources',
         items: [
           { text: 'Languages and i18n', link: '/resources/i18n' },
-          { text: 'Brand kit', link: '/resources/brand-kit' },
         ],
       },
     ],
 
     footer: {
-      copyright: 'Copyright © 2024-present Corentin Thomasset',
+      copyright: 'Original Enclosed © 2024-present Corentin Thomasset · CipherDrop fork © 2026 HughRyu',
     },
 
     editLink: {
-      pattern: 'https://github.com/CorentinTh/enclosed/edit/main/packages/docs/src/:path',
+      pattern: 'https://github.com/HughRyu/CipherDrop/edit/main/packages/docs/src/:path',
       text: 'Edit this page on GitHub',
     },
 
     socialLinks: [
-      { icon: { svg: githubIcon }, link: 'https://github.com/CorentinTh/enclosed', ariaLabel: 'GitHub' },
-      { icon: { svg: xIcon }, link: 'https://x.com/cthmsst', ariaLabel: 'X' },
+      { icon: { svg: githubIcon }, link: 'https://github.com/HughRyu/CipherDrop', ariaLabel: 'GitHub' },
     ],
 
     search: {

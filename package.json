@@ -1,21 +1,24 @@
 {
-  "name": "@enclosed/root",
+  "name": "@cipherdrop/root",
   "version": "1.16.1",
-  "description": "Send private and secure note",
+  "description": "CipherDrop — private notes, sealed with a link.",
   "packageManager": "pnpm@12.15.0",
   "license": "Apache-2.0",
-  "author": "Corentin Thomasset <corentinth@proton.me> (https://corentin.tech)",
+  "author": "HughRyu (https://github.com/HughRyu)",
+  "contributors": [
+    "Corentin Thomasset <corentinth@proton.me> (https://corentin.tech)"
+  ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/CorentinTh/enclosed"
+    "url": "https://github.com/HughRyu/CipherDrop"
   },
   "engines": {
     "node": ">=22.0.0"
   },
   "scripts": {
     "release": "bumpp --commit --tag --push --recursive",
-    "docker:build": "docker build -t enclosed .",
-    "docker:run": "docker run -d -p 8788:8787 enclosed"
+    "docker:build": "docker build -t cipherdrop:local .",
+    "docker:run": "docker run -d -p 8788:8787 cipherdrop:local"
   },
   "keywords": [
     "note",
@@ -29,5 +32,9 @@
   ],
   "devDependencies": {
     "bumpp": "^12.3.0"
+  },
+  "homepage": "https://enc.hugh.fun",
+  "bugs": {
+    "url": "https://github.com/HughRyu/CipherDrop/issues"
   }
 }

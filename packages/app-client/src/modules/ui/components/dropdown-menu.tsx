@@ -40,7 +40,7 @@ export function DropdownMenuContent<T extends ValidComponent = 'div'>(props: Pol
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
         class={cn(
-          'min-w-8rem z-50 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md data-[expanded]:(animate-in fade-in-0 zoom-in-95) data-[closed]:(animate-out fade-out-0 zoom-out-95) focus-visible:(outline-none ring-1.5 ring-ring) transition-shadow',
+          'min-w-8rem z-50 overflow-hidden rounded-2xl border border-[var(--line-soft)] bg-popover/95 p-1.5 text-popover-foreground shadow-[var(--shadow-card)] backdrop-blur-xl data-[expanded]:(animate-in fade-in-0 zoom-in-95) data-[closed]:(animate-out fade-out-0 zoom-out-95) focus-visible:(outline-none ring-2 ring-brand/50) transition-shadow',
           local.class,
         )}
         {...rest}
@@ -64,7 +64,7 @@ export function DropdownMenuItem<T extends ValidComponent = 'div'>(props: Polymo
   return (
     <DropdownMenuPrimitive.Item
       class={cn(
-        'relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors focus:(bg-accent text-accent-foreground) data-[disabled]:(pointer-events-none opacity-50)',
+        'relative flex cursor-pointer select-none items-center rounded-xl px-3 py-2 text-[13px] font-medium outline-none transition-colors focus:(bg-brand-soft text-brand-strong) data-[disabled]:(pointer-events-none opacity-50)',
         local.inset && 'pl-8',
         local.class,
       )}
@@ -151,7 +151,7 @@ export function DropdownMenuSubTrigger<T extends ValidComponent = 'div'>(props: 
   return (
     <DropdownMenuPrimitive.SubTrigger
       class={cn(
-        'flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-accent data-[expanded]:bg-accent',
+        'flex cursor-pointer select-none items-center rounded-xl px-3 py-2 text-[13px] font-medium outline-none focus:bg-brand-soft data-[expanded]:bg-brand-soft',
         local.class,
       )}
       {...rest}
@@ -192,7 +192,7 @@ export function DropdownMenuSubContent<T extends ValidComponent = 'div'>(props: 
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.SubContent
         class={cn(
-          'min-w-8rem z-50 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-md data-[expanded]:(animate-in fade-in-0 zoom-in-95) data-[closed]:(animate-out fade-out-0 zoom-out-95)',
+          'min-w-8rem z-50 overflow-hidden rounded-2xl border border-[var(--line-soft)] bg-popover/95 p-1.5 text-popover-foreground shadow-[var(--shadow-card)] backdrop-blur-xl data-[expanded]:(animate-in fade-in-0 zoom-in-95) data-[closed]:(animate-out fade-out-0 zoom-out-95)',
           local.class,
         )}
         {...rest}

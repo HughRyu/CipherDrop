@@ -1,0 +1,27 @@
+CipherDrop
+Copyright 2026 HughRyu and CipherDrop contributors
+
+This repository is a modified fork of Enclosed:
+
+  Enclosed
+  Copyright 2024 Corentin Thomasset and contributors
+  https://github.com/CorentinTh/enclosed
+
+Modification date: 2026-12-23
+Fork maintainer: HughRyu (https://github.com/HughRyu)
+
+Prominent notice of modification:
+Many files in this repository have been changed from the original Enclosed
+work. Modifications include project and package renaming to CipherDrop, a new
+visual system and interface layout, Sink short-link integration with generated
+four-character slugs and optional custom slugs, updated documentation, tests,
+localization, and deployment files. See the git history for the exact changes
+made on and after the modification date above.
+
+The original Enclosed copyright, attribution, and license notices are retained.
+The original work and these modifications are licensed under the Apache
+License, Version 2.0. A copy of the license is included in the root LICENSE
+file and is kept unchanged from the upstream project.
+
+Enclosed is the original project name and is credited here for attribution.
+CipherDrop is an independent fork and is not endorsed by the Enclosed authors.

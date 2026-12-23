@@ -2,34 +2,37 @@
 outline: deep
 ---
 
-# Enclosed
+# CipherDrop
 
-**Enclosed** is a minimalistic web application designed for sending private and secure notes. Whether you need to share sensitive information or just want a simple way to send encrypted messages, Enclosed provides a user-friendly interface with strong security features to ensure your data remains confidential.
+**CipherDrop** is a private note-sharing application. It encrypts notes and files in your browser, then turns them into one link that can expire, require a password, or disappear after the first read.
 
-The name **Enclosed** is inspired by the idea of keeping your notes safe and secure, like a sealed envelope.
+CipherDrop is a modified fork of [Enclosed](https://github.com/CorentinTh/enclosed), with a redesigned interface, Sink short-link integration, four-character default slugs, and optional custom slugs.
 
-## Key Features
+## What makes it different
 
-- **End-to-End Encryption**: All notes are encrypted on the client side using AES-GCM with a 256-bit key, ensuring that only the intended recipient can read them.
-- **File Attachments**: Share files securely with your notes.
-- **Zero Knowledge**: The server does not have access to the content of your notes, making it impossible for anyone else to decrypt them.
-- **Configurable Security**: Users can set a password, define an expiration period (TTL), and choose to have the note self-destruct after being read.
-- **Minimalistic UI**: Enclosed's interface is simple and intuitive, allowing for quick and easy note sharing.
-- **i18n Support**: Available in multiple languages.
-- **Authentication**: Optional email/password authentication to create notes.
-- **Dark Mode**: Enjoy a dark theme for comfortable usage, especially in low-light environments.
-- **Responsive Design**: The application works seamlessly on all devices, from desktops to mobile phones.
-- **Open Source**: The source code is available under the Apache 2.0 License, allowing for community contributions and self-hosting.
-- **Self-Hostable**: Run your instance of Enclosed to maintain complete control over your note-sharing environment.
-- **CLI**: A command-line interface is available for creating and managing notes directly from your terminal.
-- **Very low environmental impact**: the app and the docs is rated A+ on websitecarbon.com (see [here](https://www.websitecarbon.com/website/enclosed-cc/) and [here](https://www.websitecarbon.com/website/docs-enclosed-cc/)).
+- **Zero-knowledge by design** — AES-256-GCM encryption happens before the note leaves the browser. The decryption key lives in the URL hash fragment and is never sent to CipherDrop or Sink.
+- **Links that behave the way you need** — choose an expiry from one hour to one month, enable password protection, and optionally burn the note after reading.
+- **Short links, without leaking the key** — CipherDrop asks Sink to shorten only the keyless note URL. The browser appends the key fragment after the redirect URL is returned.
+- **Fast, focused writing surface** — note settings sit in one horizontal bar above the editor, with password, expiry, burn-after-reading, and custom slug controls in one pass.
+- **Private files too** — attach files and share them in the same encrypted note.
+- **Built for self-hosting** — run the Node server with a filesystem volume, or adapt the Cloudflare build to your own edge deployment.
 
-## Why Enclosed?
+## A note on link length
 
-In a world where privacy is increasingly hard to maintain, Enclosed offers a secure way to share notes that prioritize your privacy and security. Whether you are communicating sensitive information or simply value the confidentiality of your messages, Enclosed ensures that your data stays between you and the intended recipient.
+A generated link looks like:
 
-By leveraging client-side encryption and a zero-knowledge server, Enclosed guarantees that your notes are safe from prying eyes. Even if the server is compromised, your data remains secure and unreadable by anyone without the correct decryption key.
+```text
+https://hughr.de/a7k2#dar:<encryption-key>
+```
 
-## Get Started
+`a7k2` is the four-character slug created on Sink. Everything after `#` is the local decryption key. That fragment must stay in the link for the recipient to decrypt the note, so it is intentionally never sent to either server.
 
-Ready to start using Enclosed? You can [try it out online](https://enclosed.cc) or [self-host](./self-hosting/docker) your instance for maximum control. Dive into our documentation to learn more about how Enclosed works and how you can take full advantage of its features.
+## Get started
+
+- Try the live instance at [enc.hugh.fun](https://enc.hugh.fun).
+- Read the project [README](https://github.com/HughRyu/CipherDrop#readme) for architecture, configuration, and deployment.
+- Self-host with [Docker](./self-hosting/docker) or [Docker Compose](./self-hosting/docker-compose).
+
+## Credits and license
+
+CipherDrop is based on [Enclosed](https://github.com/CorentinTh/enclosed) by Corentin Thomasset and contributors. The original project and this fork are distributed under the [Apache License 2.0](https://github.com/HughRyu/CipherDrop/blob/main/LICENSE). See [NOTICE](https://github.com/HughRyu/CipherDrop/blob/main/NOTICE) for attribution and modification details.

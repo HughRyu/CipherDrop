@@ -28,9 +28,9 @@ jobs:
 
       - name: Build packages and apps
         run: |
-          pnpm -r --filter '!@enclosed/deploy-cloudflare' build
-          pnpm --filter @enclosed/app-server build:node
-          pnpm --filter @enclosed/deploy-cloudflare build
+          pnpm -r --filter '!@cipherdrop/deploy-cloudflare' build
+          pnpm --filter @cipherdrop/app-server build:node
+          pnpm --filter @cipherdrop/deploy-cloudflare build
 
       - name: Run linters
         run: pnpm -r --parallel lint
@@ -67,8 +67,8 @@ jobs:
 
       - name: Build iso-prod app
         run: |
-          pnpm -F @enclosed/app-client build
-          pnpm -F @enclosed/app-server build:node
+          pnpm -F @cipherdrop/app-client build
+          pnpm -F @cipherdrop/app-server build:node
           mkdir dist-app
           cp -r dist dist-app/public
           cp -r ../app-server/dist-node/index.cjs dist-app/index.cjs

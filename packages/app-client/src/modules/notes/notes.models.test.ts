@@ -1,7 +1,61 @@
 import { describe, expect, test } from 'vitest';
-import { buildViewNotePagePath } from './notes.models';
+import { buildShortNoteUrl, buildViewNotePagePath, getShortSlugValidationError, normalizeShortSlug, SHORT_SLUG_MAX_LENGTH } from './notes.models';
 
 describe('notes models', () => {
+  describe('short slug validation', () => {
+    test('normalizes custom slugs to lowercase without surrounding spaces or slashes', () => {
+      expect(normalizeShortSlug('  /My-Note/  ')).toBe('my-note');
+      expect(normalizeShortSlug(undefined)).toBe('');
+    });
+
+    test('accepts empty or valid custom slugs', () => {
+      expect(getShortSlugValidationError('')).toBeNull();
+      expect(getShortSlugValidationError('   ')).toBeNull();
+      expect(getShortSlugValidationError('team-update-2')).toBeNull();
+      expect(getShortSlugValidationError('abcd')).toBeNull();
+    });
+
+    test.each([
+      ['ab cd', 'invalid'],
+      ['-note', 'invalid'],
+      ['note-', 'invalid'],
+      ['two--hyphens', 'invalid'],
+      ['under_score', 'invalid'],
+      ['dashboard', 'reserved'],
+      ['API', 'reserved'],
+      ['a'.repeat(SHORT_SLUG_MAX_LENGTH + 1), 'too-long'],
+    ])('reports %j as %s', (slug, error) => {
+      expect(getShortSlugValidationError(slug)).toBe(error);
+    });
+  });
+  describe('buildShortNoteUrl', () => {
+    test('moves the CipherDrop hash fragment onto the Sink short link', () => {
+      expect(buildShortNoteUrl({
+        noteUrl: 'https://enc.example.com/01abcdef#dar:secret-key',
+        shortLink: 'https://s.example.com/e-01abcdef',
+      })).toBe('https://s.example.com/e-01abcdef#dar:secret-key');
+    });
+
+    test('preserves password-protection and delete-after-reading flags', () => {
+      expect(buildShortNoteUrl({
+        noteUrl: 'https://enc.example.com/01abcdef#pw:dar:secret-key',
+        shortLink: 'https://s.example.com/e-01abcdef',
+      })).toBe('https://s.example.com/e-01abcdef#pw:dar:secret-key');
+    });
+
+    test('falls back to the original note URL when no usable short link is returned', () => {
+      const noteUrl = 'https://enc.example.com/01abcdef#pw:dar:secret-key';
+
+      expect(buildShortNoteUrl({ noteUrl })).toBe(noteUrl);
+      expect(buildShortNoteUrl({ noteUrl, shortLink: '' })).toBe(noteUrl);
+      expect(buildShortNoteUrl({ noteUrl, shortLink: 'not a url' })).toBe(noteUrl);
+      expect(buildShortNoteUrl({ noteUrl, shortLink: 'javascript:alert(1)' })).toBe(noteUrl);
+      expect(buildShortNoteUrl({ noteUrl, shortLink: 'https://s.example.com/e-01abcdef#unexpected' })).toBe(noteUrl);
+      expect(buildShortNoteUrl({ noteUrl: 'https://enc.example.com/01abcdef', shortLink: 'https://s.example.com/e-01abcdef' }))
+        .toBe('https://enc.example.com/01abcdef');
+    });
+  });
+
   describe('buildViewNotePagePath', () => {
     describe('when self-hosting, user can configure a prefix for the view note page', () => {
       test('for nullish or empty prefix, the path is /:noteId', () => {

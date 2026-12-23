@@ -9,6 +9,7 @@ async function storeNote({
   encryptionAlgorithm,
   serializationFormat,
   isPublic,
+  shortSlug,
 }: {
   payload: string;
   ttlInSeconds?: number;
@@ -16,8 +17,14 @@ async function storeNote({
   encryptionAlgorithm: string;
   serializationFormat: string;
   isPublic?: boolean;
+  shortSlug?: string;
 }) {
-  const { noteId } = await apiClient<{ noteId: string }>({
+  const { noteId, shortLink, shortSlug: createdShortSlug, shortLinkRequestedSlugUnavailable } = await apiClient<{
+    noteId: string;
+    shortLink?: string;
+    shortSlug?: string;
+    shortLinkRequestedSlugUnavailable?: boolean;
+  }>({
     path: '/api/notes',
     method: 'POST',
     body: {
@@ -27,10 +34,20 @@ async function storeNote({
       serializationFormat,
       encryptionAlgorithm,
       isPublic,
+      ...(shortSlug ? { shortSlug } : {}),
     },
   });
 
-  return { noteId };
+  return {
+    noteId,
+    ...(shortLink
+      ? {
+          shortLink,
+          shortSlug: createdShortSlug,
+          shortLinkRequestedSlugUnavailable: Boolean(shortLinkRequestedSlugUnavailable),
+        }
+      : {}),
+  };
 }
 
 async function fetchNoteById({ noteId }: { noteId: string }) {

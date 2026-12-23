@@ -1,198 +1,156 @@
 <p align="center">
-<picture>
-    <source srcset="./.github/icon-dark.png" media="(prefers-color-scheme: light)">
-    <source srcset="./.github/icon-light.png" media="(prefers-color-scheme: dark)">
-    <img src="./.github/icon-dark.png" alt="Header banner">
-</picture>
+  <img src="packages/app-client/public/og-image.png" alt="CipherDrop — private notes, sealed with a link" width="100%">
 </p>
 
-<h1 align="center">
-  Enclosed - Send private and secure notes
-</h1>
-<p align="center">
-  Minimalistic web application designed for sending end-to-end encrypted notes and files.
-</p>
+<h1 align="center">CipherDrop</h1>
 
 <p align="center">
-  <a href="https://enclosed.cc">Demo</a>
-  <span>&nbsp;&nbsp;•&nbsp;&nbsp;</span>
-  <a href="https://docs.enclosed.cc">Docs</a>
-  <span>&nbsp;&nbsp;•&nbsp;&nbsp;</span>
-  <a href="https://www.npmjs.com/package/@enclosed/cli">CLI</a>
-  <span>&nbsp;&nbsp;•&nbsp;&nbsp;</span>
-  <a href="https://docs.enclosed.cc/self-hosting/docker">Self-hosting</a>
+  <strong>Private notes, sealed with a link.</strong><br>
+  End-to-end encrypted notes and files that can expire, require a password, vanish after reading, and travel as one short link.
 </p>
 
-## Introduction
+CipherDrop is a self-hostable fork of [Enclosed](https://github.com/CorentinTh/enclosed). It keeps Enclosed's zero-knowledge encryption model and adds a redesigned interface, Sink-powered short links, four-character default slugs, custom slugs, and a fresh mint-paper visual system.
 
-**Enclosed** is a minimalistic web application designed for sending private and secure notes.
+## Highlights
 
-All notes are end-to-end encrypted, ensuring that the server and storage have zero knowledge of the content. Users can set a password, define an expiration period (TTL), and choose to have the note self-destruct after being read.
+- **End-to-end encryption** — notes and attached files are encrypted in the browser with AES-256-GCM before being sent to the server.
+- **Zero-knowledge storage** — the server stores only ciphertext and metadata. The decryption key stays in the URL hash fragment and never reaches CipherDrop or Sink.
+- **Private by default** — optional password protection, expiry from one hour to one month, and burn-after-reading.
+- **Real short links** — CipherDrop creates a four-character slug on Sink by default, or uses a custom slug supplied in the composer.
+- **Key-safe shortening** — only the keyless note URL is sent to Sink; the browser appends the encryption fragment after the short link comes back.
+- **Polished composer and reader** — horizontal note settings above the editor, live slug validation, password strength controls, QR sharing, attachments, and responsive light/dark themes.
+- **Multi-language UI** — 17 locales, with complete English, Simplified Chinese, and Traditional Chinese copy for the new interface.
+- **Self-host friendly** — one Node.js server and a filesystem data directory, or adapt the included Cloudflare build.
 
-A live instance is available at [enclosed.cc](https://enclosed.cc).
+## How it works
 
-[![Enclosed](./.github/enclosed-mockup.png)](https://enclosed.cc)
+1. The browser generates a random encryption key and encrypts the note locally.
+2. The encrypted payload is sent to CipherDrop and stored under a generated note ID.
+3. The share URL is assembled in the browser as `https://your-instance/<noteId>#<flags>:<key>`.
+4. If Sink short links are enabled, the browser sends only the keyless note URL to CipherDrop. The server asks Sink to create a link and returns the short URL.
+5. The browser appends the original `#<flags>:<key>` fragment to the short URL.
+6. When the recipient opens the short link, Sink redirects to the keyless note URL and the browser preserves the fragment. Decryption happens locally.
 
-## Features
+The fragment is never included in HTTP requests. The encryption key is held by the URL and the recipient's browser, not by either server.
 
-- **End-to-End Encryption**: Your notes are encrypted on the client side, using AES-GCM with a 256-bit key derived using PBKDF2.
-- **File Attachments**: Share files securely with your notes.
-- **Zero Knowledge**: The server does not have access to the content of the notes or files.
-- **Configurable Security Options**: Set a password, expiration time, and choose self-destruction after the note is read.
-- **Minimalistic UI**: Simple and intuitive user interface for quick note sharing.
-- **i18n Support**: Available in multiple languages.
-- **Authentication**: Optional email/password authentication to create notes.
-- **Dark Mode**: A dark theme for late-night note sharing.
-- **Responsive Design**: Works on all devices, from desktops to mobile phones.
-- **Open Source**: The source code is available under the Apache 2.0 License.
-- **Self-Hostable**: Run your instance of Enclosed for private note sharing.
-- **CLI**: A command-line interface for creating notes from the terminal.
-- **Very low environmental impact**: the app and the docs is rated A+ on websitecarbon.com (see [here](https://www.websitecarbon.com/website/enclosed-cc/) and [here](https://www.websitecarbon.com/website/docs-enclosed-cc/)).
+## Short links with Sink
 
-## Self host
+CipherDrop integrates with a self-hosted [Sink](https://github.com/ccbikai/Sink) instance through Sink's server API.
 
-### Try it with Docker
+- **Default slug:** four random characters from Sink's URL-safe alphabet.
+- **Custom slug:** enter one in **Note settings → Custom slug**. Slugs are lowercased, limited to letters, digits, and single hyphens, and capped at 64 characters.
+- **Taken slug:** CipherDrop retries with a generated four-character slug and shows a notice in the success view.
+- **Sink unavailable:** note creation still succeeds and the success view falls back to the original long link.
+- **Secret handling:** `SHORT_LINK_SINK_SITE_TOKEN` is read only by the CipherDrop server and is never included in public configuration or browser bundles.
 
-You can quickly run the application using Docker.
+Enable it with:
 
-```bash
-docker run -d --name enclosed --restart unless-stopped -p 8787:8787 corentinth/enclosed
+```env
+PUBLIC_INSTANCE_URL=https://your-cipherdrop.example.com
+SHORT_LINK_SINK_BASE_URL=https://s.example.com
+SHORT_LINK_SINK_SITE_TOKEN=your-sink-site-token
 ```
 
-Docker images support AMD64 (`linux/amd64`) and ARM64 (`linux/arm64`). **v1.16.1 is the last release supporting ARMv7 (`linux/arm/v7`)**. See [supported architectures](https://docs.enclosed.cc/self-hosting/docker#supported-architectures) for details.
+> Use plain Sink redirects for these links. Do not enable Sink password protection, cloaking, or reverse proxying on the generated links, since those modes may not preserve the URL fragment.
 
-### To go further
-
-Please refer to the [self-hosting documentation](https://docs.enclosed.cc/self-hosting/docker) for more information on how to configure and run the application.
-For example:
-
-- [Setup persistent storage](https://docs.enclosed.cc/self-hosting/docker#docker-with-volume-persistence)
-- [Use rootless image](https://docs.enclosed.cc/self-hosting/docker#rootless-and-non-rootless-docker-images)
-- [Use Docker Compose](https://docs.enclosed.cc/self-hosting/docker-compose)
-
-### Configuration
-
-You can refer to the [configuration documentation](https://docs.enclosed.cc/self-hosting/configuration) for more information on how to configure the application.
-
-## How It Works
-
-1. **Note Creation**: A user creates a note with some content and optionally sets a password.
-2. **Key Generation**: A **base key** is generated on the client side to ensure encryption, even if no password is set.
-3. **Master Key Derivation**: A **master key** is derived from the base key and the optional password using **PBKDF2 with SHA-256**.
-4. **Note Encryption**: The note is encrypted using the master key with **AES-GCM** encryption.
-5. **Sending to Server**: The encrypted note is sent to the server along with some metadata (ttl, is the note password-protected, should it self-destruct after reading).
-6. **Storage and ID Assignment**: The server stores the encrypted note and provides an **ID** for it.
-7. **Link Generation**: A **link** is generated that includes the note ID and the base key (included as a URL hash fragment to maximize security since hashes are not sent to the server).
-8. **Link Sharing**: The link is shared with the intended recipient.
-9. **Note Retrieval**: The recipient opens the link, and the app fetches the encrypted note and metadata from the server using the note ID.
-10. **Key Extraction**: The base key is extracted from the URL hash fragment.
-11. **Password Prompt (If Applicable)**: If the note is password-protected, the recipient is prompted to enter the password.
-12. **Master Key Derivation**: The master key is derived from the base key and the entered password using **PBKDF2 with SHA-256**.
-13. **Note Decryption**: The note is decrypted using the master key with **AES-GCM** and can now be read by the recipient.
-
-This ensures that the note remains securely encrypted during transmission and storage, with decryption only possible by those with the correct link and (if applicable) password.
-
-## CLI
-
-The Enclosed CLI allows you to create notes from the terminal. You can install it globally using npm, yarn, or pnpm.
-
-### Installation
+## Quick start with Docker
 
 ```bash
-# with npm
-npm install -g @enclosed/cli
-
-# with yarn
-yarn global add @enclosed/cli
-
-# with pnpm
-pnpm add -g @enclosed/cli
+git clone https://github.com/HughRyu/CipherDrop.git
+cd CipherDrop
+docker compose up -d --build
 ```
 
-### Create a note
+Open [http://localhost:8787](http://localhost:8787). Note data is stored in the `cipherdrop-data` volume. See [Docker installation](packages/docs/src/self-hosting/docker.md) and [Docker Compose](packages/docs/src/self-hosting/docker-compose.md) for updates, persistence, and rootless builds.
+
+## Local development
+
+Requirements: Node.js 22+ and pnpm 12.15.0.
 
 ```bash
-# Basic usage
-enclosed create "Hello, World!"
+pnpm install
 
-# Using stdin
-cat file.txt | enclosed create
+# Build workspace libraries first
+pnpm --filter @cipherdrop/crypto build
+pnpm --filter @cipherdrop/lib build
 
-# With full options
-enclosed create --deleteAfterReading --password "password" --ttl 3600 "Hello, World!"
+# Terminal 1 — API server on http://localhost:8787
+pnpm --filter @cipherdrop/app-server dev:node
+
+# Terminal 2 — Vite client on http://localhost:3000
+pnpm --filter @cipherdrop/app-client dev
 ```
 
-### View a note
+Useful checks:
 
 ```bash
-# The password will be prompted if the note is password-protected
-enclosed view <note-url>
-
-# Or you can provide the password directly
-enclosed view --password "password" <note-url>
+pnpm --filter @cipherdrop/app-server typecheck
+pnpm --filter @cipherdrop/app-client typecheck
+pnpm --filter @cipherdrop/app-server lint
+pnpm --filter @cipherdrop/app-client lint
+pnpm --filter @cipherdrop/app-server test
+pnpm --filter @cipherdrop/app-client test:unit
 ```
 
-### Configure the enclosed instance to use
+## Configuration
 
-```bash
-# By default, the CLI uses the public instance at enclosed.cc
-enclosed config set instance-url https://enclosed.cc
+CipherDrop is configured with environment variables. Commonly used variables:
+
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `PORT` | Node server port | `8787` |
+| `STORAGE_DRIVER_FS_LITE_PATH` | Directory for encrypted note files | `./.data` |
+| `SERVER_API_ROUTES_TIMEOUT_MS` | API request timeout | `5000` |
+| `NOTES_MAX_ENCRYPTED_PAYLOAD_LENGTH` | Maximum encrypted note payload | 50 MiB |
+| `PUBLIC_IS_AUTHENTICATION_REQUIRED` | Require login to create notes | `false` |
+| `AUTHENTICATION_JWT_SECRET` | JWT signing secret for authenticated instances | `change-me` |
+| `AUTHENTICATION_USERS` | Comma-separated `email:bcrypt-hash` users | empty |
+| `PUBLIC_DEFAULT_NOTE_TTL_SECONDS` | Default note lifetime | `3600` |
+| `PUBLIC_DEFAULT_DELETE_NOTE_AFTER_READING` | Burn after reading by default | `false` |
+| `PUBLIC_IS_SETTING_NO_EXPIRATION_ALLOWED` | Allow never-expiring notes | `true` |
+| `PUBLIC_INSTANCE_URL` | Public origin used to build note URLs (required for Sink links) | empty |
+| `SHORT_LINK_SINK_BASE_URL` | Sink instance base URL | empty |
+| `SHORT_LINK_SINK_SITE_TOKEN` | Sink site token, server-side only | empty |
+
+The complete reference is generated from the configuration schema in [configuration.md](packages/docs/src/self-hosting/configuration.md).
+
+## Project structure
+
+```text
+packages/
+  app-client/          SolidJS UI — composer, login, reader, QR sharing
+  app-server/          Hono API — notes, auth, config, Sink integration
+  crypto/              Cross-runtime AES-GCM / PBKDF2 primitives
+  lib/                 Client SDK for creating, encrypting, and storing notes
+  cli/                 Command-line client
+  docs/                VitePress documentation source
+  deploy-cloudflare/   Cloudflare Pages build adapter
 ```
 
-## Project Structure
+The main fork-specific code lives in:
 
-This project is organized as a monorepo using `pnpm` workspaces. The structure is as follows:
+- `packages/app-server/src/modules/short-links/` — four-character slug generation, Sink API calls, collision handling.
+- `packages/app-client/src/modules/notes/pages/create-note.page.tsx` — horizontal settings bar, custom slug validation, and success view.
+- `packages/app-client/src/app.css` — CipherDrop design tokens, typography, glow, motion, and dark theme.
 
-- **[packages/app-client](./packages/app-client/)**: Frontend application built with SolidJS.
-- **[packages/app-server](./packages/app-server/)**: Backend application using HonoJS.
-- **[packages/deploy-cloudflare](./packages/deploy-cloudflare/)**: Cloudflare Pages build scripts and configuration.
-- **[packages/lib](./packages/lib/)**: Core functionalities of Enclosed.
-- **[packages/cli](./packages/cli/)**: Command-line interface for Enclosed.
+## Security notes
 
-## Contributing
+- Treat the complete note URL as the secret: anyone with the link and optional password can decrypt the note.
+- The encryption key is encoded in the URL fragment. CipherDrop cannot recover notes without it.
+- Configure `AUTHENTICATION_JWT_SECRET` and user password hashes with real secrets in production.
+- Sink links created for notes are not automatically removed when a note expires or is read. They continue to redirect to an expired or missing note and reveal no note content.
+- Self-hosted instances should run behind HTTPS.
 
-Contributions are welcome! Please refer to the [`CONTRIBUTING.md`](./CONTRIBUTING.md) file for guidelines on how to get started, report issues, and submit pull requests.
-You can find easy-to-pick-up tasks with the [`good first issue` label](https://github.com/CorentinTh/enclosed/issues?q=sort%3Aupdated-desc+is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+## License and attribution
 
-## License
+CipherDrop is a modified fork of **Enclosed**, originally created by Corentin Thomasset and contributors.
 
-This project is licensed under the Apache 2.0 License. See the [LICENSE](./LICENSE) file for more information.
+- Original project: <https://github.com/CorentinTh/enclosed>
+- Original author: Corentin Thomasset — <https://corentin.tech>
+- CipherDrop fork modifications: Copyright © 2026 HughRyu and CipherDrop contributors.
 
-## Credits and Acknowledgements
+Both the original work and this fork are licensed under the **Apache License, Version 2.0**. The full license text is preserved unchanged in [LICENSE](LICENSE). See [NOTICE](NOTICE) for attribution and modification details.
 
-This project is crafted with ❤️ by [Corentin Thomasset](https://corentin.tech).
-If you find this project helpful, please consider [supporting my work](https://buymeacoffee.com/cthmsst).
+The redesigned interface bundles the **Manrope** and **Newsreader** variable fonts under the SIL Open Font License 1.1. Their license texts are included in [licenses/](licenses/) and summarized in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-Thank you to all the contributors who have helped make Enclosed better!
-
-[![Contributors](https://contrib.rocks/image?repo=CorentinTh/enclosed)](https://github.com/CorentinTh/enclosed/graphs/contributors)
-
-### Stack
-
-Enclosed would not have been possible without the following open-source projects:
-
-- **Frontend**
-  - **[SolidJS](https://www.solidjs.com)**: A declarative JavaScript library for building user interfaces.
-  - **[Shadcn Solid](https://shadcn-solid.com/)**: UI components library for SolidJS based on Shadcn designs.
-  - **[UnoCSS](https://unocss.dev/)**: An instant on-demand atomic CSS engine.
-  - **[Tabler Icons](https://tablericons.com/)**: A set of open-source icons.
-  - And other dependencies listed in the **[client package.json](./packages/app-client/package.json)**
-- **Backend**
-  - **[HonoJS](https://hono.dev/)**: A small, fast, and lightweight web framework for building APIs.
-  - **[Unstorage](https://unstorage.unjs.io/)**: An unified key-value storage API.
-  - **[Zod](https://github.com/colinhacks/zod)**: A TypeScript-first schema declaration and validation library.
-  - And other dependencies listed in the **[server package.json](./packages/app-server/package.json)**
-
-### Hosting
-
-The [live instance](https://enclosed.cc) of Enclosed is hosted on [Cloudflare Pages](https://pages.cloudflare.com/) using [Cloudflare KV](https://developers.cloudflare.com/kv/) for storage.
-
-### Inspiration
-
-- **[PrivateBin](https://github.com/PrivateBin/PrivateBin)**: A minimalist, open-source online pastebin where the server has zero knowledge of pasted data.
-- **[Bitwarden Send](https://bitwarden.com/products/send/)**: A secure and ephemeral way to share sensitive information.
-- The **[shadcn playground example](https://ui.shadcn.com/examples/playground)** for the ui
-
-## Contact Information
-
-Please use the issue tracker on GitHub for any questions or feedback.
+CipherDrop is an independent fork and is not endorsed by the Enclosed authors. The names, marks, and logos of the original Enclosed project remain the property of their respective owners; CipherDrop does not use the original Enclosed brand assets as its own identity.

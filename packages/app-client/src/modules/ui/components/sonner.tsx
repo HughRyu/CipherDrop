@@ -8,7 +8,7 @@ export function Toaster(props: Parameters<typeof Sonner>[0]) {
       class="toaster group"
       toastOptions={{
         classes: {
-          toast: 'group toast group-[.toaster]:(bg-background text-foreground border border-border shadow-lg)',
+          toast: 'group toast group-[.toaster]:(rounded-2xl bg-card text-foreground border border-[var(--line-soft)] shadow-[var(--shadow-card)])',
           description: 'group-[.toast]:text-muted-foreground',
           actionButton: 'group-[.toast]:(bg-primary text-primary-foreground)',
           cancelButton: 'group-[.toast]:(bg-muted text-muted-foreground)',

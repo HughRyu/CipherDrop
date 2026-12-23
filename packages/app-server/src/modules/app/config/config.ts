@@ -1,6 +1,7 @@
 import type { ConfigDefinition } from 'figue';
 import { defineConfig } from 'figue';
 import { z } from 'zod';
+import { DEFAULT_SHORT_SLUG_LENGTH } from '../../short-links/short-links.models';
 
 export const configDefinition = {
   env: {
@@ -137,7 +138,7 @@ export const configDefinition = {
   },
   public: {
     baseApiUrl: {
-      doc: 'The base URL of the public api, can be an absolute URL (like `https://example.com/enclosed`) or a path (like `/enclosed`)',
+      doc: 'The base URL of the public api, can be an absolute URL (like `https://example.com/cipherdrop`) or a path (like `/cipherdrop`)',
       schema: z.string(),
       default: '/',
       env: 'PUBLIC_BASE_API_URL',
@@ -206,6 +207,40 @@ export const configDefinition = {
       default: '/',
       env: 'PUBLIC_VIEW_NOTE_PATH_PREFIX',
     },
+    instanceUrl: {
+      doc: 'The public base URL of this CipherDrop instance, required when Sink short links are enabled, e.g. `https://cipherdrop.example.com`',
+      schema: z.union([
+        z.literal(''),
+        z.string().trim().url().refine(
+          value => ['http:', 'https:'].includes(new URL(value).protocol),
+          { message: 'Must be an HTTP(S) URL' },
+        ),
+      ]),
+      default: '',
+      env: 'PUBLIC_INSTANCE_URL',
+    },
+  },
+  shortLink: {
+    sink: {
+      baseUrl: {
+        doc: 'The base URL of the Sink instance used to create short links. Must be configured together with `SHORT_LINK_SINK_SITE_TOKEN`',
+        schema: z.union([
+          z.literal(''),
+          z.string().trim().url().refine(
+            value => ['http:', 'https:'].includes(new URL(value).protocol),
+            { message: 'Must be an HTTP(S) URL' },
+          ),
+        ]),
+        default: '',
+        env: 'SHORT_LINK_SINK_BASE_URL',
+      },
+      siteToken: {
+        doc: 'The Sink site token used by the server to create short links. It is never exposed to the browser',
+        schema: z.string(),
+        default: '',
+        env: 'SHORT_LINK_SINK_SITE_TOKEN',
+      },
+    },
   },
   authentication: {
     jwtSecret: {
@@ -221,7 +256,7 @@ export const configDefinition = {
       env: 'AUTHENTICATION_JWT_DURATION_SECONDS',
     },
     authUsers: {
-      doc: 'The list of users allowed to authenticate. Comma-separated list of email and bcrypt password hash, like: `email1:passwordHash1,email2:passwordHash2`. Easily generate the value for this env variable here: https://docs.enclosed.cc/self-hosting/users-authentication-key-generator',
+      doc: 'The list of users allowed to authenticate. Comma-separated list of email and bcrypt password hash, like: `email1:passwordHash1,email2:passwordHash2`. Easily generate the value for this env variable here: https://github.com/HughRyu/CipherDrop/blob/main/packages/docs/src/self-hosting/users-authentication-key-generator.md',
       schema: z
         .string()
         .transform((value) => {
@@ -261,5 +296,26 @@ export function getConfig({ env }: { env?: Record<string, string | undefined> } 
     { envSource: env },
   );
 
-  return config;
+  const isSinkBaseUrlConfigured = Boolean(config.shortLink.sink.baseUrl);
+  const isSinkSiteTokenConfigured = Boolean(config.shortLink.sink.siteToken);
+
+  if (isSinkBaseUrlConfigured !== isSinkSiteTokenConfigured) {
+    throw new Error('shortLink.sink: SHORT_LINK_SINK_BASE_URL and SHORT_LINK_SINK_SITE_TOKEN must be configured together');
+  }
+
+  const isShortLinkEnabled = isSinkBaseUrlConfigured && isSinkSiteTokenConfigured;
+
+  if (isShortLinkEnabled && !config.public.instanceUrl) {
+    throw new Error('public.instanceUrl: PUBLIC_INSTANCE_URL is required when Sink short links are enabled');
+  }
+
+  return {
+    ...config,
+    public: {
+      ...config.public,
+      isShortLinkEnabled,
+      shortLinkBaseUrl: isShortLinkEnabled ? config.shortLink.sink.baseUrl.replace(/\/+$/, '') : '',
+      shortLinkDefaultSlugLength: DEFAULT_SHORT_SLUG_LENGTH,
+    },
+  };
 }

@@ -7,11 +7,9 @@ import { I18nProvider } from './modules/i18n/i18n.provider';
 import { NoteContextProvider } from './modules/notes/notes.context';
 import { Toaster } from './modules/ui/components/sonner';
 import { getRoutes } from './routes';
-import '@fontsource/inter/300.css';
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
-import '@fontsource/inter/700.css';
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/newsreader';
+import '@fontsource-variable/newsreader/wght-italic.css';
 import '@unocss/reset/tailwind.css';
 import 'virtual:uno.css';
 import './app.css';
@@ -34,7 +32,7 @@ render(
                   initialColorMode={initialColorMode}
                   storageManager={localStorageManager}
                 >
-                  <div class="min-h-screen font-sans text-sm font-400">{props.children}</div>
+                  <div class="app-canvas font-sans text-sm font-400 antialiased">{props.children}</div>
                   <Toaster />
 
                 </ColorModeProvider>

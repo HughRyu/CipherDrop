@@ -1,18 +1,25 @@
 {
-  "name": "@enclosed/cli",
+  "name": "@cipherdrop/cli",
   "type": "module",
   "version": "1.16.1",
-  "description": "Enclosed cli to create secure notes.",
-  "author": "Corentin Thomasset <corentinth@proton.me> (https://corentin.tech)",
+  "description": "CipherDrop cli to create secure notes.",
+  "author": "HughRyu (https://github.com/HughRyu)",
+  "contributors": [
+    "Corentin Thomasset <corentinth@proton.me> (https://corentin.tech)"
+  ],
   "license": "Apache-2.0",
+  "homepage": "https://enc.hugh.fun",
   "repository": {
     "type": "git",
-    "url": "https://github.com/CorentinTh/enclosed"
+    "url": "https://github.com/HughRyu/CipherDrop"
+  },
+  "bugs": {
+    "url": "https://github.com/HughRyu/CipherDrop/issues"
   },
   "main": "./dist/cli.cjs",
   "module": "./dist/cli.mjs",
   "bin": {
-    "enclosed": "./bin/enclosed.mjs"
+    "cipherdrop": "./bin/cipherdrop.mjs"
   },
   "files": [
     "dist"
@@ -32,7 +39,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@enclosed/lib": "workspace:*",
+    "@cipherdrop/lib": "workspace:*",
     "@inquirer/prompts": "^6.0.0",
     "citty": "^0.1.6",
     "conf": "^13.0.1",

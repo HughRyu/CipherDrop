@@ -1,39 +1,35 @@
-### Enclosed lib
+# @cipherdrop/lib
 
-This package contains the core functionalities of [Enclosed](https://enclosed.cc/), an open-source project that aims to provide a simple and secure way to share e2e encrypted notes.
+Core client library for creating, encrypting, storing, fetching, and decrypting CipherDrop notes. It runs in browsers and Node.js and is used by the web client and CLI.
 
-## Installation
-
-```bash
-# with npm
-npm install @enclosed/lib
-
-# with yarn
-yarn add @enclosed/lib
-
-# with pnpm
-pnpm add @enclosed/lib
-```
+> This workspace package belongs to the CipherDrop fork. Publish it under your own npm scope before documenting an npm install command.
 
 ## Usage
 
-```javascript
-import { createNote } from '@enclosed/lib';
+```ts
+import { createNote } from '@cipherdrop/lib';
 
 const { noteUrl } = await createNote({
   content: 'Hello, World!',
-  password: 'password',
+  password: 'optional-password',
   ttlInSeconds: 3600,
   deleteAfterReading: true,
+  clientBaseUrl: 'https://enc.hugh.fun',
 });
 
 console.log(noteUrl);
 ```
 
-## License
+The encryption key is returned as part of `noteUrl`'s hash fragment and is never sent to the server.
 
-This project is licensed under the Apache 2.0 License. See the [LICENSE](./LICENSE) file for more information.
+## Development
 
-## Credits and Acknowledgements
+```bash
+pnpm --filter @cipherdrop/crypto build
+pnpm --filter @cipherdrop/lib build
+pnpm --filter @cipherdrop/lib test:unit
+```
 
-This project is crafted with ❤️ by [Corentin Thomasset](https://corentin.tech).
+## License and attribution
+
+Apache License 2.0. See the repository [LICENSE](../../LICENSE) and [NOTICE](../../NOTICE). Derived from Enclosed by Corentin Thomasset and contributors.

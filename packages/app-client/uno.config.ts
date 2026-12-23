@@ -23,7 +23,8 @@ export default defineConfig({
     presetWebFonts({
       provider: 'none',
       fonts: {
-        sans: 'Inter',
+        sans: 'Manrope Variable',
+        serif: 'Newsreader Variable',
       },
     }),
     presetIcons({
@@ -40,6 +41,11 @@ export default defineConfig({
       border: 'hsl(var(--border))',
       input: 'hsl(var(--input))',
       ring: 'hsl(var(--ring))',
+      brand: {
+        DEFAULT: 'var(--brand)',
+        strong: 'var(--brand-strong)',
+        soft: 'var(--brand-soft)',
+      },
       background: 'hsl(var(--background))',
       foreground: 'hsl(var(--foreground))',
       primary: {

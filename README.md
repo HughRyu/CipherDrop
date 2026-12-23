@@ -138,6 +138,8 @@ The main fork-specific code lives in:
 - Treat the complete note URL as the secret: anyone with the link and optional password can decrypt the note.
 - The encryption key is encoded in the URL fragment. CipherDrop cannot recover notes without it.
 - Configure `AUTHENTICATION_JWT_SECRET` and user password hashes with real secrets in production.
+- CipherDrop has no separate administrator role or admin dashboard. `AUTHENTICATION_USERS` is a simple allowlist of accounts that may sign in and create notes; reading a private note still requires its full URL including the local decryption key.
+- Sink's `SINK_SITE_TOKEN` is an administrative credential for the Sink service, not a CipherDrop user role. Keep it server-side.
 - Sink links created for notes are not automatically removed when a note expires or is read. They continue to redirect to an expired or missing note and reveal no note content.
 - Self-hosted instances should run behind HTTPS.
 

@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import { describe, expect, test } from 'vitest';
 import { createMemoryStorage } from '../../../storage/factories/memory.storage';
 import { overrideConfig } from '../../config/config.test-utils';
@@ -15,6 +16,9 @@ describe('e2e', () => {
             email: 'foo@example.com',
             passwordHash: '$2a$10$rdGlTDCu0pAFx43nOw3bterqyIMIjj3WHekKe6Uo6aBby8sDum7Q.', // bcrypt hash of 'super-secure-pwd'
           }],
+        },
+        notes: {
+          userUploadLimits: { 'foo@example.com': 128 * 1024 * 1024 },
         },
       });
 
@@ -43,6 +47,10 @@ describe('e2e', () => {
         const { accessToken } = await response.json<any>();
         expect(accessToken).toBeDefined();
         expect(accessToken).to.be.a('string');
+
+        const payload = JSON.parse(Buffer.from(accessToken.split('.')[1], 'base64url').toString('utf8')) as { sub?: string; uploadLimitBytes?: number };
+        expect(payload.sub).toBe('foo@example.com');
+        expect(payload.uploadLimitBytes).toBe(128 * 1024 * 1024);
       });
 
       test('when the user does not exist, a 401 is returned', async () => {

@@ -7,6 +7,7 @@ export type ServerInstanceGenerics = {
     config: Config;
     storage: Storage;
     isAuthenticated: boolean;
+    userEmail?: string;
   };
 };
 

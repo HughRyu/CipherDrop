@@ -36,6 +36,13 @@ export function buildShortNoteUrl({ noteUrl, shortLink }: { noteUrl: string; sho
   }
 }
 
+export function getRawUploadSizeBytes({ content, files }: { content: string; files: { size: number }[] }): number {
+  const contentBytes = new TextEncoder().encode(content).byteLength;
+  const attachmentsBytes = files.reduce((total, file) => total + file.size, 0);
+
+  return contentBytes + attachmentsBytes;
+}
+
 export function normalizeShortSlug(value?: string | null): string {
   return (value ?? '').trim().replace(/^\/+|\/+$/g, '').toLowerCase();
 }

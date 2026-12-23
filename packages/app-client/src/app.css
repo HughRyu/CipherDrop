@@ -289,6 +289,12 @@ textarea {
   }
 }
 
+@media (min-width: 1280px) {
+  .note-settings-grid {
+    grid-template-columns: 1.02fr 1.18fr minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 640px) {
   .site-nav {
     padding: 12px 12px 0;

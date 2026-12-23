@@ -1,7 +1,15 @@
 import { describe, expect, test } from 'vitest';
-import { buildShortNoteUrl, buildViewNotePagePath, getShortSlugValidationError, normalizeShortSlug, SHORT_SLUG_MAX_LENGTH } from './notes.models';
+import { buildShortNoteUrl, buildViewNotePagePath, getRawUploadSizeBytes, getShortSlugValidationError, normalizeShortSlug, SHORT_SLUG_MAX_LENGTH } from './notes.models';
 
 describe('notes models', () => {
+  describe('getRawUploadSizeBytes', () => {
+    test('counts UTF-8 note content plus all attachment byte sizes', () => {
+      expect(getRawUploadSizeBytes({ content: 'héllo', files: [{ size: 10 }, { size: 20 }] })).toBe(36);
+      expect(getRawUploadSizeBytes({ content: '你好', files: [] })).toBe(6);
+      expect(getRawUploadSizeBytes({ content: '', files: [] })).toBe(0);
+    });
+  });
+
   describe('short slug validation', () => {
     test('normalizes custom slugs to lowercase without surrounding spaces or slashes', () => {
       expect(normalizeShortSlug('  /My-Note/  ')).toBe('my-note');

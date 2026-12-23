@@ -32,7 +32,6 @@
     }
   },
   "footer": {
-    "crafted-by": "作者：",
     "source-code": "源代码：",
     "github": "GitHub",
     "version": "版本"
@@ -68,7 +67,8 @@
       "too-large": "笔记内容和附件过大，请减小大小后重试。",
       "unauthorized": "您没有创建笔记的权限，请登录后重试。",
       "api-not-found": "未找到 API 端点，服务器可能未正确配置。",
-      "unknown": "创建笔记时发生错误，请重试。"
+      "unknown": "创建笔记时发生错误，请重试。",
+      "upload-limit": "当前账号每条笔记最多可上传 {{ limit }}（正文与附件合计）。"
     },
     "share": {
       "button": "分享笔记",

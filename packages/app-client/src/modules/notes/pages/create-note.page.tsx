@@ -1,3 +1,4 @@
+import { getUploadLimitBytesFromAccessToken } from '@/modules/auth/auth.models';
 import { authStore } from '@/modules/auth/auth.store';
 import { getConfig } from '@/modules/config/config.provider';
 import { getFileIcon } from '@/modules/files/files.models';
@@ -15,14 +16,14 @@ import { SwitchControl, SwitchLabel, SwitchThumb, Switch as SwitchUiComponent } 
 import { Tabs, TabsIndicator, TabsList, TabsTrigger } from '@/modules/ui/components/tabs';
 import { TextArea } from '@/modules/ui/components/textarea';
 import { TextField, TextFieldLabel, TextFieldRoot } from '@/modules/ui/components/textfield';
-import { safely } from '@corentinth/chisels';
+import { formatBytes, safely } from '@corentinth/chisels';
 import { useNavigate } from '@solidjs/router';
 import { type Component, createSignal, Match, onCleanup, onMount, Show, Switch } from 'solid-js';
 import { renderSVG as renderQrCodeSvg } from 'uqr';
 import { FileUploaderButton } from '../components/file-uploader';
 import { NotePasswordField } from '../components/note-password-field';
 import { useNoteContext } from '../notes.context';
-import { getShortSlugValidationError, normalizeShortSlug, SHORT_SLUG_MAX_LENGTH } from '../notes.models';
+import { getRawUploadSizeBytes, getShortSlugValidationError, normalizeShortSlug, SHORT_SLUG_MAX_LENGTH } from '../notes.models';
 import { encryptAndCreateNote } from '../notes.usecases';
 
 const QrCodeCard: Component<{ noteUrl: string }> = (props) => {
@@ -167,6 +168,13 @@ export const CreateNotePage: Component = () => {
     }
   };
 
+  const getMaxUploadBytes = () => getUploadLimitBytesFromAccessToken({ accessToken: authStore.getAccessToken() });
+
+  const getUploadLimitErrorMessage = () => {
+    const limit = getMaxUploadBytes();
+    return limit ? t('create.errors.upload-limit', { limit: formatBytes({ bytes: limit }) }) : t('create.errors.too-large');
+  };
+
   const createNote = async () => {
     if (!getContent() && getUploadedFiles().length === 0) {
       setError({ message: t('create.errors.empty-note') });
@@ -175,6 +183,13 @@ export const CreateNotePage: Component = () => {
 
     if (getShortSlugError()) {
       setError({ message: getShortSlugErrorMessage() });
+      return;
+    }
+
+    const maxUploadBytes = getMaxUploadBytes();
+
+    if (maxUploadBytes !== undefined && getRawUploadSizeBytes({ content: getContent(), files: getUploadedFiles() }) > maxUploadBytes) {
+      setError({ message: getUploadLimitErrorMessage() });
       return;
     }
 
@@ -209,7 +224,7 @@ export const CreateNotePage: Component = () => {
     }
 
     if (isHttpErrorWithCode({ error, code: 'note.payload_too_large' })) {
-      setError({ message: t('create.errors.too-large') });
+      setError({ message: getUploadLimitErrorMessage() });
       return;
     }
 
@@ -238,7 +253,15 @@ export const CreateNotePage: Component = () => {
   }
 
   function updateUploadedFiles(files: File[]) {
-    setUploadedFiles(prevFiles => [...prevFiles, ...files]);
+    const nextFiles = [...getUploadedFiles(), ...files];
+    const maxUploadBytes = getMaxUploadBytes();
+
+    if (maxUploadBytes !== undefined && getRawUploadSizeBytes({ content: getContent(), files: nextFiles }) > maxUploadBytes) {
+      setError({ message: getUploadLimitErrorMessage() });
+      return;
+    }
+
+    setUploadedFiles(nextFiles);
     setError(null);
   }
 
@@ -289,7 +312,7 @@ export const CreateNotePage: Component = () => {
                   </h2>
                 </div>
 
-                <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-[1.02fr_1.18fr_0.95fr_1.15fr] xl:items-start">
+                <div class="note-settings-grid grid gap-4 md:grid-cols-2 xl:items-start">
                   <TextFieldRoot class="space-y-2">
                     <TextFieldLabel>
                       {t('create.settings.password.label')}
@@ -329,7 +352,7 @@ export const CreateNotePage: Component = () => {
                     </Tabs>
                   </TextFieldRoot>
 
-                  <SwitchUiComponent class="field-surface flex min-h-[104px] items-center justify-between gap-3 rounded-[22px] border border-[var(--line-soft)] px-3.5 py-3" checked={getDeleteAfterReading()} onChange={setDeleteAfterReading}>
+                  <SwitchUiComponent class="field-surface flex h-[112px] items-center justify-between gap-3 rounded-[22px] border border-[var(--line-soft)] px-3.5 py-3" checked={getDeleteAfterReading()} onChange={setDeleteAfterReading}>
                     <div>
                       <SwitchLabel class="cursor-pointer text-[13px] font-semibold text-foreground">
                         {t('create.settings.delete-after-reading.label')}
@@ -344,7 +367,7 @@ export const CreateNotePage: Component = () => {
                   </SwitchUiComponent>
 
                   <Show when={config.isShortLinkEnabled}>
-                    <div class="mint-panel rounded-[22px] p-3.5 sm:p-4">
+                    <div class={cn('mint-panel flex flex-col justify-center rounded-[22px] p-3.5 sm:p-4', getShortSlugError() ? 'min-h-[112px]' : 'h-[112px]')}>
                       <div class="flex items-center gap-2">
                         <span class="flex size-7 items-center justify-center rounded-full bg-white/80 text-brand-strong shadow-sm dark:bg-white/10">
                           <span class="i-tabler-link text-[15px]"></span>

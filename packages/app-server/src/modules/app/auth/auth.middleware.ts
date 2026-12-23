@@ -2,7 +2,7 @@ import type { Context } from '../server.types';
 import { createMiddleware } from 'hono/factory';
 import { createUnauthorizedError } from './auth.errors';
 import { extractAccessToken } from './auth.models';
-import { isJwtValid } from './auth.services';
+import { verifyJwtToken } from './auth.services';
 
 export const authenticationMiddleware = createMiddleware(async (context: Context, next) => {
   const {
@@ -22,9 +22,14 @@ export const authenticationMiddleware = createMiddleware(async (context: Context
     return next();
   }
 
-  const isTokenValid = await isJwtValid({ token: accessToken, jwtSecret });
+  const { isValid, payload } = await verifyJwtToken({ token: accessToken, jwtSecret });
 
-  context.set('isAuthenticated', isTokenValid);
+  context.set('isAuthenticated', isValid);
+
+  if (isValid && typeof payload?.sub === 'string') {
+    context.set('userEmail', payload.sub.toLowerCase());
+  }
+
   return next();
 });
 

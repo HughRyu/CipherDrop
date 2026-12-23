@@ -1,6 +1,7 @@
 import type { ConfigDefinition } from 'figue';
 import { defineConfig } from 'figue';
 import { z } from 'zod';
+import { parseUserUploadLimits } from '../../notes/notes.limits';
 import { DEFAULT_SHORT_SLUG_LENGTH } from '../../short-links/short-links.models';
 
 export const configDefinition = {
@@ -82,6 +83,12 @@ export const configDefinition = {
       schema: z.coerce.number().int().positive().min(1),
       default: 1024 * 1024 * 50, // 50MB
       env: 'NOTES_MAX_ENCRYPTED_PAYLOAD_LENGTH',
+    },
+    userUploadLimitsRaw: {
+      doc: 'Per-account maximum upload size before encryption (note text plus attachments), comma-separated email=size entries such as `pub@hugh.fun=128mb`. Supports b, kb, mb, gb (binary units) and overrides the global encrypted payload limit for that account',
+      schema: z.string(),
+      default: '',
+      env: 'NOTES_USER_UPLOAD_LIMITS',
     },
   },
   tasks: {
@@ -309,8 +316,14 @@ export function getConfig({ env }: { env?: Record<string, string | undefined> } 
     throw new Error('public.instanceUrl: PUBLIC_INSTANCE_URL is required when Sink short links are enabled');
   }
 
+  const userUploadLimits = parseUserUploadLimits({ raw: config.notes.userUploadLimitsRaw });
+
   return {
     ...config,
+    notes: {
+      ...config.notes,
+      userUploadLimits,
+    },
     public: {
       ...config.public,
       isShortLinkEnabled,

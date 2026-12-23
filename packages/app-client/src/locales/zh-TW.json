@@ -32,7 +32,6 @@
     }
   },
   "footer": {
-    "crafted-by": "由",
     "source-code": "源碼可在",
     "github": "GitHub",
     "version": "版本"
@@ -68,7 +67,8 @@
       "too-large": "筆記內容和附件過大。請減少大小後再試。",
       "unauthorized": "您沒有權限創建筆記。請登入後再試。",
       "api-not-found": "API 端點未找到。伺服器可能未正確配置。",
-      "unknown": "創建筆記時發生錯誤，請再試一次。"
+      "unknown": "創建筆記時發生錯誤，請再試一次。",
+      "upload-limit": "目前帳號每則筆記最多可上傳 {{ limit }}（正文與附件合計）。"
     },
     "share": {
       "button": "分享筆記",

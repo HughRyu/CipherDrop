@@ -39,9 +39,13 @@ function setupLoginRoute({ app }: { app: ServerInstance }) {
         throw createUnauthorizedError();
       }
 
+      const maxUploadBytes = config.notes.userUploadLimits[user.email.toLowerCase()];
+
       const { token } = await createJwtToken({
         jwtSecret: config.authentication.jwtSecret,
         durationSec: config.authentication.jwtDurationSeconds,
+        email: user.email,
+        uploadLimitBytes: maxUploadBytes,
       });
 
       return context.json({

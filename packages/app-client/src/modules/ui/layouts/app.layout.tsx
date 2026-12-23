@@ -210,12 +210,6 @@ export const Footer: Component = () => {
     <footer class="mt-8 px-6 pb-9 pt-3 text-center text-[11px] font-medium text-muted-foreground/75">
       <div class="mx-auto flex max-w-4xl flex-col items-center justify-center gap-1.5 sm:flex-row sm:flex-wrap sm:gap-x-4">
         <div>
-          {t('footer.crafted-by')}
-          {' '}
-          <a href="https://corentin.tech" target="_blank" rel="noopener noreferrer" class="text-muted-foreground transition-colors hover:text-brand-strong">Corentin Thomasset</a>
-        </div>
-        <span class="hidden text-border sm:inline">/</span>
-        <div>
           {t('footer.source-code')}
           {' '}
           <a href="https://github.com/HughRyu/CipherDrop" target="_blank" rel="noopener noreferrer" class="text-muted-foreground transition-colors hover:text-brand-strong">{t('footer.github')}</a>

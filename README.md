@@ -102,6 +102,7 @@ CipherDrop is configured with environment variables. Commonly used variables:
 | `STORAGE_DRIVER_FS_LITE_PATH` | Directory for encrypted note files | `./.data` |
 | `SERVER_API_ROUTES_TIMEOUT_MS` | API request timeout | `5000` |
 | `NOTES_MAX_ENCRYPTED_PAYLOAD_LENGTH` | Maximum encrypted note payload | 50 MiB |
+| `NOTES_USER_UPLOAD_LIMITS` | Per-account raw upload limits before encryption, e.g. `pub@hugh.fun=128mb`; overrides the global payload limit for that account | empty |
 | `PUBLIC_IS_AUTHENTICATION_REQUIRED` | Require login to create notes | `false` |
 | `AUTHENTICATION_JWT_SECRET` | JWT signing secret for authenticated instances | `change-me` |
 | `AUTHENTICATION_USERS` | Comma-separated `email:bcrypt-hash` users | empty |
@@ -139,6 +140,7 @@ The main fork-specific code lives in:
 - The encryption key is encoded in the URL fragment. CipherDrop cannot recover notes without it.
 - Configure `AUTHENTICATION_JWT_SECRET` and user password hashes with real secrets in production.
 - CipherDrop has no separate administrator role or admin dashboard. `AUTHENTICATION_USERS` is a simple allowlist of accounts that may sign in and create notes; reading a private note still requires its full URL including the local decryption key.
+- Per-account upload limits are optional and keyed by login email, e.g. `NOTES_USER_UPLOAD_LIMITS=pub@hugh.fun=128mb`. The browser checks note text UTF-8 bytes plus attachment bytes before encrypting. Because the server only sees ciphertext, it enforces a matching encrypted-payload ceiling that includes a small allowance for serialization overhead. Accounts without an override keep the global `NOTES_MAX_ENCRYPTED_PAYLOAD_LENGTH` limit.
 - Sink's `SINK_SITE_TOKEN` is an administrative credential for the Sink service, not a CipherDrop user role. Keep it server-side.
 - Sink links created for notes are not automatically removed when a note expires or is read. They continue to redirect to an expired or missing note and reveal no note content.
 - Self-hosted instances should run behind HTTPS.

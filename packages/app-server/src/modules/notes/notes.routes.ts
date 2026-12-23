@@ -10,6 +10,7 @@ import { isValidShortSlug, normalizeShortSlug, SHORT_SLUG_MAX_LENGTH, SHORT_SLUG
 import { createNoteShortLink } from '../short-links/short-links.services';
 import { ONE_MONTH_IN_SECONDS, TEN_MINUTES_IN_SECONDS } from './notes.constants';
 import { createCannotCreatePrivateNoteOnPublicInstanceError, createExpirationDelayRequiredError, createNotePayloadTooLargeError } from './notes.errors';
+import { getMaxEncryptedPayloadLengthForRawUpload } from './notes.limits';
 import { formatNoteForApi } from './notes.models';
 import { createNoteRepository } from './notes.repository';
 import { getRefreshedNote } from './notes.usecases';
@@ -121,8 +122,13 @@ function setupCreateNoteRoute({ app }: { app: ServerInstance }) {
     async (context, next) => {
       const config = context.get('config');
       const { payload, isPublic, ttlInSeconds } = context.req.valid('json');
+      const userEmail = context.get('userEmail');
+      const userUploadLimitBytes = userEmail ? config.notes.userUploadLimits[userEmail] : undefined;
+      const maxEncryptedPayloadLength = userUploadLimitBytes
+        ? getMaxEncryptedPayloadLengthForRawUpload({ rawUploadBytes: userUploadLimitBytes })
+        : config.notes.maxEncryptedPayloadLength;
 
-      if (payload.length > config.notes.maxEncryptedPayloadLength) {
+      if (payload.length > maxEncryptedPayloadLength) {
         throw createNotePayloadTooLargeError();
       }
 

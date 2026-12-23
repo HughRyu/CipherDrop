@@ -270,9 +270,6 @@ export const CreateNotePage: Component = () => {
                 <h1 class="max-w-[700px] text-balance text-[34px] font-extrabold leading-[1.02] tracking-[-0.052em] text-foreground sm:text-[44px]">
                   {t('create.hero.title')}
                 </h1>
-                <p class="mt-3 max-w-[620px] text-pretty text-[14px] leading-6 text-muted-foreground">
-                  {t('create.hero.description')}
-                </p>
               </div>
 
               <div class="hidden items-center gap-2 self-start rounded-full border border-[var(--line-soft)] bg-white/55 px-3.5 py-2 text-[11px] font-semibold text-muted-foreground shadow-[var(--shadow-soft)] lg:inline-flex dark:bg-white/5">
@@ -356,10 +353,6 @@ export const CreateNotePage: Component = () => {
                           {t('create.short-link.label')}
                         </label>
                       </div>
-                      <p id="short-slug-help" class="mt-1.5 text-[11px] leading-[1.5] text-muted-foreground">
-                        {t('create.short-link.description', { length: config.shortLinkDefaultSlugLength })}
-                      </p>
-
                       <div
                         class={cn(
                           'mt-2.5 flex items-center overflow-hidden rounded-2xl border bg-white/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.55)] transition-all duration-200 focus-within:(border-brand/55 ring-4 ring-brand/10) dark:bg-black/15',
@@ -384,7 +377,6 @@ export const CreateNotePage: Component = () => {
                           onInput={e => updateShortSlug(e.currentTarget.value)}
                           placeholder={t('create.short-link.placeholder', { length: config.shortLinkDefaultSlugLength })}
                           aria-invalid={Boolean(getShortSlugError())}
-                          aria-describedby="short-slug-help"
                           class="min-w-0 flex-1 bg-transparent py-2.5 pr-3.5 text-[13px] font-bold tracking-[-0.015em] text-foreground outline-none placeholder:font-medium placeholder:tracking-normal placeholder:text-muted-foreground/50"
                         />
                       </div>

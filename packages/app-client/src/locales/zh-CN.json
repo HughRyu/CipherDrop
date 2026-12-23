@@ -126,12 +126,10 @@
     },
     "hero": {
       "title": "写下、封存，然后发一个短链。",
-      "description": "笔记在离开浏览器前就完成加密。设置有效期，再用一个短链接安全分享。",
       "badge": "在浏览器内完成加密"
     },
     "short-link": {
       "label": "自定义短码",
-      "description": "留空会自动生成 {{ length }} 位短码，也可以指定自己的 slug。",
       "placeholder": "自动生成（{{ length }} 位）",
       "errors": {
         "too-long": "slug 最多只能有 {{ max }} 个字符。",

@@ -126,12 +126,10 @@
     },
     "hero": {
       "title": "Write it. Seal it. Send a short link.",
-      "description": "Your note is encrypted in this browser before it leaves. Set how it expires, then share it with a short link.",
       "badge": "Encrypted in your browser"
     },
     "short-link": {
       "label": "Custom slug",
-      "description": "Leave empty for an automatic {{ length }}-character code, or set your own.",
       "placeholder": "Auto ({{ length }} chars)",
       "errors": {
         "too-long": "Keep the slug to {{ max }} characters or fewer.",

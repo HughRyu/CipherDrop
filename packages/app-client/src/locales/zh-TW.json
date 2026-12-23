@@ -126,12 +126,10 @@
     },
     "hero": {
       "title": "寫下、封存，然後傳一個短連結。",
-      "description": "筆記在離開瀏覽器前就完成加密。設定有效期，再用一個短連結安全分享。",
       "badge": "在瀏覽器內完成加密"
     },
     "short-link": {
       "label": "自訂短碼",
-      "description": "留空會自動產生 {{ length }} 位短碼，也可以指定自己的 slug。",
       "placeholder": "自動產生（{{ length }} 位）",
       "errors": {
         "too-long": "slug 最多只能有 {{ max }} 個字元。",

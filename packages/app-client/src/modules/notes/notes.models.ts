@@ -23,14 +23,13 @@ export function buildShortNoteUrl({ noteUrl, shortLink }: { noteUrl: string; sho
   }
 
   try {
-    const originalUrl = new URL(noteUrl);
     const shortUrl = new URL(shortLink);
 
-    if (!['http:', 'https:'].includes(shortUrl.protocol) || shortUrl.hash || !originalUrl.hash) {
+    if (!['http:', 'https:'].includes(shortUrl.protocol) || shortUrl.hash) {
       return noteUrl;
     }
 
-    return `${shortUrl.href}${originalUrl.hash}`;
+    return shortUrl.href;
   } catch {
     return noteUrl;
   }

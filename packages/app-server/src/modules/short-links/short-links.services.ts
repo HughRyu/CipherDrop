@@ -15,11 +15,13 @@ const MAX_GENERATED_SLUG_ATTEMPTS = 5;
 async function requestSinkCreate({
   targetUrl,
   slug,
+  expiration,
   sink,
   fetchImpl,
 }: {
   targetUrl: string;
   slug: string;
+  expiration?: number;
   sink: Config['shortLink']['sink'];
   fetchImpl: typeof fetch;
 }): Promise<{ ok: true; shortLink: string } | { ok: false; conflict: true }> {
@@ -36,6 +38,7 @@ async function requestSinkCreate({
       url: targetUrl,
       slug,
       tags: ['enclosed'],
+      ...(expiration ? { expiration } : {}),
     }),
     signal: AbortSignal.timeout(SINK_REQUEST_TIMEOUT_MS),
   });
@@ -66,12 +69,16 @@ async function requestSinkCreate({
 async function createNoteShortLink({
   noteId,
   requestedSlug,
+  noteFragment,
+  expiresAt,
   config,
   fetchImpl = fetch,
   generateSlug = generateShortSlug,
 }: {
   noteId: string;
   requestedSlug?: string;
+  noteFragment?: string;
+  expiresAt?: Date;
   config: Config;
   fetchImpl?: typeof fetch;
   generateSlug?: () => string;
@@ -87,7 +94,10 @@ async function createNoteShortLink({
     throw new Error('Sink short links are not configured');
   }
 
-  const targetUrl = buildNoteBaseUrl({ instanceUrl, viewNotePathPrefix, noteId });
+  const baseTargetUrl = buildNoteBaseUrl({ instanceUrl, viewNotePathPrefix, noteId });
+  const normalizedFragment = noteFragment?.replace(/^#/, '');
+  const targetUrl = normalizedFragment ? `${baseTargetUrl}#${normalizedFragment}` : baseTargetUrl;
+  const expiration = expiresAt ? Math.ceil(expiresAt.getTime() / 1000) : undefined;
   const normalizedRequestedSlug = normalizeShortSlug(requestedSlug);
 
   if (normalizedRequestedSlug && !isValidShortSlug(normalizedRequestedSlug)) {
@@ -100,6 +110,7 @@ async function createNoteShortLink({
     const result = await requestSinkCreate({
       targetUrl,
       slug: normalizedRequestedSlug,
+      expiration,
       sink,
       fetchImpl,
     });
@@ -125,6 +136,7 @@ async function createNoteShortLink({
     const result = await requestSinkCreate({
       targetUrl,
       slug,
+      expiration,
       sink,
       fetchImpl,
     });

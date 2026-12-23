@@ -1,4 +1,4 @@
-import { createNote, filesToNoteAssets } from '@cipherdrop/lib';
+import { createNoteUrl, createNoteUrlHashFragment, encryptNote, filesToNoteAssets } from '@cipherdrop/lib';
 import { buildShortNoteUrl } from './notes.models';
 import { storeNote } from './notes.services';
 
@@ -14,31 +14,48 @@ async function encryptAndCreateNote(args: {
   pathPrefix?: string;
   shortSlug?: string;
 }) {
-  let shortLink: string | undefined;
-  let shortSlug: string | undefined;
-  let shortLinkRequestedSlugUnavailable = false;
-  const { shortSlug: requestedShortSlug, ...noteArgs } = args;
+  const assets = [...await filesToNoteAssets({ files: args.fileAssets })];
+  const { encryptedPayload, encryptionKey } = await encryptNote({
+    content: args.content,
+    password: args.password,
+    assets,
+    encryptionAlgorithm: 'aes-256-gcm',
+    serializationFormat: 'cbor-array',
+  });
 
-  const createdNote = await createNote({
-    ...noteArgs,
-    storeNote: async (params) => {
-      const result = await storeNote({ ...params, shortSlug: requestedShortSlug });
-      shortLink = result.shortLink;
-      shortSlug = result.shortSlug;
-      shortLinkRequestedSlugUnavailable = result.shortLinkRequestedSlugUnavailable ?? false;
+  const isPasswordProtected = Boolean(args.password);
+  const noteHashFragment = createNoteUrlHashFragment({
+    encryptionKey,
+    isPasswordProtected,
+    isDeletedAfterReading: args.deleteAfterReading,
+  });
 
-      return { noteId: result.noteId };
-    },
+  const result = await storeNote({
+    payload: encryptedPayload,
+    ttlInSeconds: args.ttlInSeconds,
+    deleteAfterReading: args.deleteAfterReading,
+    encryptionAlgorithm: 'aes-256-gcm',
+    serializationFormat: 'cbor-array',
+    isPublic: args.isPublic,
+    shortSlug: args.shortSlug,
+    noteHashFragment,
+  });
+
+  const { noteUrl } = createNoteUrl({
+    noteId: result.noteId,
+    encryptionKey,
     clientBaseUrl: window.location.origin,
-    assets: [
-      ...await filesToNoteAssets({ files: args.fileAssets }),
-    ],
+    isPasswordProtected,
+    isDeletedAfterReading: args.deleteAfterReading,
+    pathPrefix: args.pathPrefix,
   });
 
   return {
-    ...createdNote,
-    noteUrl: buildShortNoteUrl({ noteUrl: createdNote.noteUrl, shortLink }),
-    shortSlug,
-    shortLinkRequestedSlugUnavailable,
+    encryptedPayload,
+    encryptionKey,
+    noteId: result.noteId,
+    noteUrl: buildShortNoteUrl({ noteUrl, shortLink: result.shortLink }),
+    shortSlug: result.shortSlug,
+    shortLinkRequestedSlugUnavailable: result.shortLinkRequestedSlugUnavailable ?? false,
   };
 }

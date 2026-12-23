@@ -9,6 +9,7 @@ const notePayload = {
   ttlInSeconds: 600,
   encryptionAlgorithm: 'aes-256-gcm',
   serializationFormat: 'cbor-array',
+  noteHashFragment: 'pw:dar:test-key',
 };
 
 function createApp() {
@@ -34,7 +35,7 @@ describe('e2e: Sink short links', () => {
     vi.unstubAllGlobals();
   });
 
-  test('returns a four-character Sink short link for the saved note without sending the encryption fragment', async () => {
+  test('returns a clean four-character Sink short link whose target contains the note fragment and expiry', async () => {
     const fetchMock = vi.fn(async (_input: string | URL | Request, init?: RequestInit) => {
       const payload = JSON.parse(init?.body as string) as { slug: string; url: string };
 
@@ -48,11 +49,13 @@ describe('e2e: Sink short links', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     const { app } = createApp();
+    const beforeRequest = Math.floor(Date.now() / 1000);
     const response = await app.request('/api/notes', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(notePayload),
     });
+    const afterRequest = Math.floor(Date.now() / 1000);
 
     expect(response.status).toBe(200);
 
@@ -65,16 +68,18 @@ describe('e2e: Sink short links', () => {
     expect(fetchMock).toHaveBeenCalledOnce();
 
     const [endpoint, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    const requestPayload = JSON.parse(init.body as string) as { url: string; slug: string; tags: string[] };
+    const requestPayload = JSON.parse(init.body as string) as { url: string; slug: string; tags: string[]; expiration?: number };
 
     expect(endpoint).toBe('https://sink.example.com/api/link/create');
     expect(init.headers).toMatchObject({ Authorization: 'Bearer sink-site-token' });
-    expect(requestPayload).toEqual({
-      url: `https://cipherdrop.example.com/${noteId}`,
+    expect(requestPayload).toMatchObject({
+      url: `https://cipherdrop.example.com/${noteId}#pw:dar:test-key`,
       slug: shortSlug,
       tags: ['enclosed'],
     });
-    expect(requestPayload.url).not.toContain('#');
+    expect(requestPayload.expiration).toBeGreaterThanOrEqual(beforeRequest + 600);
+    expect(requestPayload.expiration).toBeLessThanOrEqual(afterRequest + 601);
+    expect(shortLink).not.toContain('#');
   });
 
   test('uses a custom slug supplied with the note request', async () => {

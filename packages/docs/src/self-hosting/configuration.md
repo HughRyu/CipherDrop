@@ -24,9 +24,13 @@ SHORT_LINK_SINK_SITE_TOKEN=your-sink-site-token
 
 `SHORT_LINK_SINK_SITE_TOKEN` is Sink's `SINK_SITE_TOKEN` and is used only by the CipherDrop server. Do not expose it through public build variables or commit it to the repository.
 
-The browser keeps the CipherDrop encryption key in the URL hash fragment, removes it from the URL sent to CipherDrop, and appends it to the returned short link. The server sends Sink only the keyless note URL. This keeps the key away from both servers and relies on the browser preserving the original fragment across Sink's redirect. Use ordinary Sink redirects for these links; do not enable Sink password protection, cloaking, or reverse proxying for them.
+The browser sends the locally generated decryption fragment with the note creation request. CipherDrop builds the complete note URL, including `#<flags>:<key>`, and asks Sink to use that full URL as the link target. Sink returns a clean URL such as `https://s.example/56`; the browser displays and copies only that short URL. Opening it makes Sink redirect in one hop to the complete CipherDrop URL, where the browser decrypts the note locally.
 
-By default, each note gets a random four-character slug from Sink's URL-safe alphabet, and the note composer also lets the sender enter a custom slug. Custom slugs are lowercased and limited to letters, digits, and single hyphens. If a requested slug is already taken, CipherDrop retries with a generated four-character slug and tells the sender in the success view. If Sink is unavailable, note creation still succeeds and CipherDrop falls back to the original long link. Links created in Sink are not deleted automatically when the note expires or is read.
+This means Sink stores the decryption key in its link target, and CipherDrop handles the fragment in memory while creating the short link. CipherDrop's stored note remains ciphertext-only, but this mode is not zero-knowledge with respect to Sink. Use ordinary Sink redirects for these links; do not enable Sink password protection, cloaking, or reverse proxying because those modes may prevent the single-hop redirect from delivering the fragment.
+
+By default each note gets a random four-character slug from Sink's URL-safe alphabet, and the composer also accepts a custom slug. Custom slugs are lowercased and limited to letters, digits, and single hyphens. If a requested slug is already taken, CipherDrop retries with a generated four-character slug and tells the sender in the success view. When Sink is unavailable, note creation still succeeds and CipherDrop falls back to the original long note URL.
+
+When the note has a TTL, CipherDrop sets the Sink link `expiration` to the note expiry timestamp so the short link expires together with the note. Notes without expiration create Sink links without expiration. Burn-after-reading removes the note before its TTL, but Sink is not notified of the read event and the link remains until its TTL expires.
 
 ## Optional: Native HTTPS Configuration
 

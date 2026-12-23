@@ -54,7 +54,7 @@
       "title": "Private notes, sealed with a link.",
       "description": "Write freely. CipherDrop encrypts your note in this browser and turns it into one short link that can expire or disappear after reading.",
       "points": {
-        "encrypted": "End-to-end encrypted",
+        "encrypted": "Browser-side encryption",
         "ephemeral": "Expires or disappears",
         "shortLink": "One short link"
       }
@@ -112,7 +112,7 @@
       "copy-link": "Copy link",
       "copy-success": "Link copied",
       "link-label": "Share link",
-      "link-note": "The part after # is the private key. It stays in your browser and is only used by the recipient to decrypt the note."
+      "link-note": "This short link opens the encrypted note. Anyone who has the link can read it."
     },
     "qr-code": {
       "title": "Share this note on mobile",

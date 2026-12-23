@@ -116,6 +116,7 @@ function setupCreateNoteRoute({ app }: { app: ServerInstance }) {
 
         isPublic: z.boolean().optional().default(true),
         shortSlug: shortSlugSchema,
+        noteHashFragment: z.string().max(2048).regex(/^[\w:-]+$/).optional(),
       }),
     ),
 
@@ -144,19 +145,25 @@ function setupCreateNoteRoute({ app }: { app: ServerInstance }) {
     },
 
     async (context) => {
-      const { payload, ttlInSeconds, deleteAfterReading, encryptionAlgorithm, serializationFormat, isPublic, shortSlug } = context.req.valid('json');
+      const { payload, ttlInSeconds, deleteAfterReading, encryptionAlgorithm, serializationFormat, isPublic, shortSlug, noteHashFragment } = context.req.valid('json');
       const storage = context.get('storage');
       const config = context.get('config');
 
       const notesRepository = createNoteRepository({ storage });
 
-      const { noteId } = await notesRepository.saveNote({ payload, ttlInSeconds, deleteAfterReading, encryptionAlgorithm, serializationFormat, isPublic });
+      const { noteId, expirationDate } = await notesRepository.saveNote({ payload, ttlInSeconds, deleteAfterReading, encryptionAlgorithm, serializationFormat, isPublic });
 
       let shortLinkResult: Awaited<ReturnType<typeof createNoteShortLink>> | undefined;
 
       if (config.public.isShortLinkEnabled) {
         try {
-          shortLinkResult = await createNoteShortLink({ noteId, requestedSlug: shortSlug, config });
+          shortLinkResult = await createNoteShortLink({
+            noteId,
+            requestedSlug: shortSlug,
+            noteFragment: noteHashFragment,
+            expiresAt: expirationDate,
+            config,
+          });
         } catch (error) {
           logger.warn({
             error: {

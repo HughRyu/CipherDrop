@@ -10,6 +10,7 @@ async function storeNote({
   serializationFormat,
   isPublic,
   shortSlug,
+  noteHashFragment,
 }: {
   payload: string;
   ttlInSeconds?: number;
@@ -18,6 +19,7 @@ async function storeNote({
   serializationFormat: string;
   isPublic?: boolean;
   shortSlug?: string;
+  noteHashFragment?: string;
 }) {
   const { noteId, shortLink, shortSlug: createdShortSlug, shortLinkRequestedSlugUnavailable } = await apiClient<{
     noteId: string;
@@ -35,6 +37,7 @@ async function storeNote({
       encryptionAlgorithm,
       isPublic,
       ...(shortSlug ? { shortSlug } : {}),
+      ...(noteHashFragment ? { noteHashFragment } : {}),
     },
   });
 

@@ -10,22 +10,22 @@ CipherDrop is a modified fork of [Enclosed](https://github.com/CorentinTh/enclos
 
 ## What makes it different
 
-- **Zero-knowledge by design** — AES-256-GCM encryption happens before the note leaves the browser. The decryption key lives in the URL hash fragment and is never sent to CipherDrop or Sink.
+- **Browser-side encryption** — AES-256-GCM encryption happens before the note is stored. CipherDrop persists only ciphertext and metadata.
 - **Links that behave the way you need** — choose an expiry from one hour to one month, enable password protection, and optionally burn the note after reading.
-- **Short links, without leaking the key** — CipherDrop asks Sink to shorten only the keyless note URL. The browser appends the key fragment after the redirect URL is returned.
+- **Clean short links** — the displayed, copied, and QR links contain only `https://sink.example/<slug>`. CipherDrop sends Sink the complete target URL, including the decryption fragment, and sets the Sink expiration to the note TTL. Sink redirects straight to the encrypted note.
 - **Fast, focused writing surface** — note settings sit in one horizontal bar above the editor, with password, expiry, burn-after-reading, and custom slug controls in one pass.
 - **Private files too** — attach files and share them in the same encrypted note.
 - **Built for self-hosting** — run the Node server with a filesystem volume, or adapt the Cloudflare build to your own edge deployment.
 
 ## A note on link length
 
-A generated link looks like:
+A generated share link looks like:
 
 ```text
-https://hughr.de/a7k2#dar:<encryption-key>
+https://hughr.de/a7k2
 ```
 
-`a7k2` is the four-character slug created on Sink. Everything after `#` is the local decryption key. That fragment must stay in the link for the recipient to decrypt the note, so it is intentionally never sent to either server.
+`a7k2` is the four-character slug created on Sink. Sink's stored target is the complete note URL with its `#dar:<encryption-key>` fragment, so opening the clean short link performs one redirect and the browser can decrypt the note. This convenience has a deliberate security trade-off: Sink stores the decryption key in its link target, and CipherDrop handles it while creating the link. CipherDrop's note storage remains ciphertext-only, but this mode is not zero-knowledge with respect to Sink.
 
 ## Get started
 

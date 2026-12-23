@@ -6,18 +6,18 @@
 
 <p align="center">
   <strong>Private notes, sealed with a link.</strong><br>
-  End-to-end encrypted notes and files that can expire, require a password, vanish after reading, and travel as one short link.
+  Encrypted notes and files that can expire, require a password, vanish after reading, and travel as one clean short link.
 </p>
 
-CipherDrop is a self-hostable fork of [Enclosed](https://github.com/CorentinTh/enclosed). It keeps Enclosed's zero-knowledge encryption model and adds a redesigned interface, Sink-powered short links, four-character default slugs, custom slugs, and a fresh mint-paper visual system.
+CipherDrop is a self-hostable fork of [Enclosed](https://github.com/CorentinTh/enclosed). It builds on Enclosed's browser-side encryption and adds a redesigned interface, Sink-powered clean short links, four-character default slugs, custom slugs, synchronized link expiry, and a fresh mint-paper visual system.
 
 ## Highlights
 
-- **End-to-end encryption** — notes and attached files are encrypted in the browser with AES-256-GCM before being sent to the server.
-- **Zero-knowledge storage** — the server stores only ciphertext and metadata. The decryption key stays in the URL hash fragment and never reaches CipherDrop or Sink.
+- **Browser-side encryption** — notes and attached files are encrypted with AES-256-GCM before the note is stored.
+- **Encrypted note storage** — CipherDrop stores the note as ciphertext. For clean Sink links, the decryption fragment is included in the target URL forwarded to Sink, so Sink can perform a single-hop redirect without exposing a long URL in the composer or clipboard.
 - **Private by default** — optional password protection, expiry from one hour to one month, and burn-after-reading.
-- **Real short links** — CipherDrop creates a four-character slug on Sink by default, or uses a custom slug supplied in the composer.
-- **Key-safe shortening** — only the keyless note URL is sent to Sink; the browser appends the encryption fragment after the short link comes back.
+- **Clean short links** — CipherDrop creates a four-character slug on Sink by default, or uses a custom slug. The displayed link, copied link, and QR code contain only `https://sink.example/<slug>`.
+- **Synchronized expiry** — when a note has a TTL, CipherDrop sets Sink's link `expiration` to the same expiry timestamp, so the short link expires together with the note.
 - **Polished composer and reader** — horizontal note settings above the editor, live slug validation, password strength controls, QR sharing, attachments, and responsive light/dark themes.
 - **Multi-language UI** — 17 locales, with complete English, Simplified Chinese, and Traditional Chinese copy for the new interface.
 - **Self-host friendly** — one Node.js server and a filesystem data directory, or adapt the included Cloudflare build.
@@ -25,13 +25,13 @@ CipherDrop is a self-hostable fork of [Enclosed](https://github.com/CorentinTh/e
 ## How it works
 
 1. The browser generates a random encryption key and encrypts the note locally.
-2. The encrypted payload is sent to CipherDrop and stored under a generated note ID.
-3. The share URL is assembled in the browser as `https://your-instance/<noteId>#<flags>:<key>`.
-4. If Sink short links are enabled, the browser sends only the keyless note URL to CipherDrop. The server asks Sink to create a link and returns the short URL.
-5. The browser appends the original `#<flags>:<key>` fragment to the short URL.
-6. When the recipient opens the short link, Sink redirects to the keyless note URL and the browser preserves the fragment. Decryption happens locally.
+2. The browser sends the encrypted payload together with the local `#<flags>:<key>` fragment to CipherDrop.
+3. CipherDrop stores the ciphertext under a generated note ID.
+4. If Sink short links are enabled, CipherDrop builds the complete target `https://your-instance/<noteId>#<flags>:<key>`, sets `expiration` from the note TTL when present, and asks Sink to create the short link.
+5. CipherDrop returns only the clean short link, such as `https://s.example/56`. The composer displays and copies that URL without appending a fragment. If Sink is unavailable, the browser falls back to the original long note URL.
+6. When the recipient opens the short link, Sink redirects directly to the complete target URL, including the fragment. The browser decrypts the note locally.
 
-The fragment is never included in HTTP requests. The encryption key is held by the URL and the recipient's browser, not by either server.
+Because the fragment is part of Sink's stored target URL, Sink can read the decryption key. CipherDrop's backend also handles the fragment while building the short-link request, although it stores only ciphertext. This is the deliberate trade-off that makes a clean four-character short link possible: it is encrypted-at-rest storage, not zero-knowledge with respect to Sink. If you need the key never to reach Sink, do not use the built-in short-link mode.
 
 ## Short links with Sink
 
@@ -40,7 +40,8 @@ CipherDrop integrates with a self-hosted [Sink](https://github.com/ccbikai/Sink)
 - **Default slug:** four random characters from Sink's URL-safe alphabet.
 - **Custom slug:** enter one in **Note settings → Custom slug**. Slugs are lowercased, limited to letters, digits, and single hyphens, and capped at 64 characters.
 - **Taken slug:** CipherDrop retries with a generated four-character slug and shows a notice in the success view.
-- **Sink unavailable:** note creation still succeeds and the success view falls back to the original long link.
+- **Expiry:** when a note has a TTL, the Sink link receives the same Unix-second expiration timestamp. Notes with no expiration produce Sink links without expiration. Burn-after-reading removes the note earlier than its TTL, while the Sink link expires at the original TTL.
+- **Sink unavailable:** note creation still succeeds and the success view falls back to the original long note URL, which includes the fragment.
 - **Secret handling:** `SHORT_LINK_SINK_SITE_TOKEN` is read only by the CipherDrop server and is never included in public configuration or browser bundles.
 
 Enable it with:
@@ -51,7 +52,7 @@ SHORT_LINK_SINK_BASE_URL=https://s.example.com
 SHORT_LINK_SINK_SITE_TOKEN=your-sink-site-token
 ```
 
-> Use plain Sink redirects for these links. Do not enable Sink password protection, cloaking, or reverse proxying on the generated links, since those modes may not preserve the URL fragment.
+> Use plain Sink redirects for these links. Do not enable Sink password protection, cloaking, or reverse proxying on the generated links, since those modes may intercept the single-hop redirect and prevent the fragment from reaching CipherDrop.
 
 ## Quick start with Docker
 
@@ -136,13 +137,14 @@ The main fork-specific code lives in:
 
 ## Security notes
 
-- Treat the complete note URL as the secret: anyone with the link and optional password can decrypt the note.
-- The encryption key is encoded in the URL fragment. CipherDrop cannot recover notes without it.
+- Treat the complete note link as the secret: anyone with the short link and optional password can decrypt the note.
+- For Sink-powered notes, the decryption fragment is stored in Sink's target URL. Protect the Sink site token, Sink database/backups, and CipherDrop server access accordingly.
+- The encryption key is still generated in the browser and CipherDrop cannot decrypt notes from its stored ciphertext alone. During short-link creation the complete URL passes through the CipherDrop server to Sink; CipherDrop does not persist the key alongside the note.
 - Configure `AUTHENTICATION_JWT_SECRET` and user password hashes with real secrets in production.
 - CipherDrop has no separate administrator role or admin dashboard. `AUTHENTICATION_USERS` is a simple allowlist of accounts that may sign in and create notes; reading a private note still requires its full URL including the local decryption key.
-- Per-account upload limits are optional and keyed by login email, e.g. `NOTES_USER_UPLOAD_LIMITS=pub@hugh.fun=128mb`. The browser checks note text UTF-8 bytes plus attachment bytes before encrypting. Because the server only sees ciphertext, it enforces a matching encrypted-payload ceiling that includes a small allowance for serialization overhead. Accounts without an override keep the global `NOTES_MAX_ENCRYPTED_PAYLOAD_LENGTH` limit.
+- Per-account upload limits are optional and keyed by login email, e.g. `NOTES_USER_UPLOAD_LIMITS=pub@hugh.fun=128mb`. The browser checks note text UTF-8 bytes plus attachment bytes before encrypting. Because encrypted payload length is the server-side observable, CipherDrop also enforces a matching encrypted-payload ceiling that includes a small allowance for serialization overhead. Accounts without an override keep the global `NOTES_MAX_ENCRYPTED_PAYLOAD_LENGTH` limit.
 - Sink's `SINK_SITE_TOKEN` is an administrative credential for the Sink service, not a CipherDrop user role. Keep it server-side.
-- Sink links created for notes are not automatically removed when a note expires or is read. They continue to redirect to an expired or missing note and reveal no note content.
+- TTL-backed Sink links expire at the note's expiry timestamp. Burn-after-reading deletes the note before its TTL, but Sink is not notified of the read event, so the link itself remains until the TTL passes.
 - Self-hosted instances should run behind HTTPS.
 
 ## License and attribution

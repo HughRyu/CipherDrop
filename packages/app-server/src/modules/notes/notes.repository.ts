@@ -53,7 +53,7 @@ async function saveNote(
     serializationFormat: string;
     isPublic: boolean;
   },
-): Promise<{ noteId: string }> {
+): Promise<{ noteId: string; expirationDate?: Date }> {
   try {
     const noteId = generateNoteId();
     const baseNote = {
@@ -86,7 +86,7 @@ async function saveNote(
       },
     );
 
-    return { noteId };
+    return { noteId, expirationDate };
   } catch (error) {
     if (isCustomError(error) && error.code === KV_VALUE_LENGTH_EXCEEDED_ERROR_CODE) {
       throw createNotePayloadTooLargeError();

@@ -37,30 +37,28 @@ describe('notes models', () => {
     });
   });
   describe('buildShortNoteUrl', () => {
-    test('moves the CipherDrop hash fragment onto the Sink short link', () => {
+    test('uses the clean Sink short link as the complete displayed and copied URL', () => {
       expect(buildShortNoteUrl({
         noteUrl: 'https://enc.example.com/01abcdef#dar:secret-key',
-        shortLink: 'https://s.example.com/e-01abcdef',
-      })).toBe('https://s.example.com/e-01abcdef#dar:secret-key');
+        shortLink: 'https://s.example.com/56',
+      })).toBe('https://s.example.com/56');
     });
 
-    test('preserves password-protection and delete-after-reading flags', () => {
+    test('does not append a hash fragment to the short link', () => {
       expect(buildShortNoteUrl({
         noteUrl: 'https://enc.example.com/01abcdef#pw:dar:secret-key',
-        shortLink: 'https://s.example.com/e-01abcdef',
-      })).toBe('https://s.example.com/e-01abcdef#pw:dar:secret-key');
+        shortLink: 'https://s.example.com/my-note',
+      })).toBe('https://s.example.com/my-note');
     });
 
-    test('falls back to the original note URL when no usable short link is returned', () => {
+    test('falls back to the original full note URL when no usable short link is returned', () => {
       const noteUrl = 'https://enc.example.com/01abcdef#pw:dar:secret-key';
 
       expect(buildShortNoteUrl({ noteUrl })).toBe(noteUrl);
       expect(buildShortNoteUrl({ noteUrl, shortLink: '' })).toBe(noteUrl);
       expect(buildShortNoteUrl({ noteUrl, shortLink: 'not a url' })).toBe(noteUrl);
       expect(buildShortNoteUrl({ noteUrl, shortLink: 'javascript:alert(1)' })).toBe(noteUrl);
-      expect(buildShortNoteUrl({ noteUrl, shortLink: 'https://s.example.com/e-01abcdef#unexpected' })).toBe(noteUrl);
-      expect(buildShortNoteUrl({ noteUrl: 'https://enc.example.com/01abcdef', shortLink: 'https://s.example.com/e-01abcdef' }))
-        .toBe('https://enc.example.com/01abcdef');
+      expect(buildShortNoteUrl({ noteUrl, shortLink: 'https://s.example.com/56#unexpected' })).toBe(noteUrl);
     });
   });
 

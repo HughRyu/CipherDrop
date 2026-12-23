@@ -4,56 +4,43 @@ outline: deep
 
 # How It Works
 
-CipherDrop is designed with a focus on security and privacy, ensuring that your notes remain confidential from creation to retrieval. This section explains the entire process, from creating a note to decrypting it, highlighting the end-to-end encryption that makes CipherDrop a secure platform.
+CipherDrop encrypts note content in the browser, stores ciphertext in CipherDrop, and can return a clean Sink short link that redirects to the complete encrypted-note URL.
 
-## 1. Note Creation
+## 1. Create and encrypt locally
 
-When you create a note, you enter your content and, optionally, set a password. This step is performed entirely on the client side, meaning your data never leaves your device in an unencrypted form.
+You enter note text, optional files, and an optional password. CipherDrop generates a random base key in the browser. When a password is present, PBKDF2-SHA-256 derives a master key from the base key and password. The note is encrypted with AES-256-GCM and the master key.
 
-## 2. Key Generation
+The browser builds the decryption fragment:
 
-A **base key** is generated on your device. This key is crucial for the encryption process and ensures that even if no password is set, your note remains secure. The base key is unique and is not known to the server.
+```text
+#<flags>:<base-key>
+```
 
-## 3. Master Key Derivation
+## 2. Store the encrypted note
 
-If you set a password, a **master key** is derived from the combination of the base key and your password using **PBKDF2 with SHA-256**. This process adds an additional layer of security, ensuring that only someone with the correct password can decrypt the note.
+The browser sends the ciphertext and metadata to CipherDrop. CipherDrop assigns a note ID and stores the encrypted payload. For TTL notes it also stores an expiration timestamp.
 
-## 4. Note Encryption
+## 3. Create the clean short link
 
-Your note is encrypted using the master key with **AES-GCM** encryption. AES-GCM (Advanced Encryption Standard in Galois/Counter Mode) is a highly secure encryption method that provides both confidentiality and integrity for your data.
+When Sink short links are enabled, the browser also sends the locally generated fragment with the note creation request. CipherDrop builds the full target:
 
-## 5. Sending to Server
+```text
+https://enc.hugh.fun/<noteId>#<flags>:<base-key>
+```
 
-The encrypted note, along with some metadata (such as the expiration time and whether the note should self-destruct after reading), is sent to the server. Importantly, the server only stores the encrypted note and metadata; it never has access to the content of the note or the keys used to encrypt it.
+CipherDrop asks Sink to create a link whose target is that complete URL. When the note has a TTL, CipherDrop sets Sink's `expiration` to the same expiry timestamp as the note. Sink returns a clean URL such as `https://hughr.de/56`.
 
-## 6. Storage and ID Assignment
+The composer displays, copies, and encodes in QR only that clean short URL. No fragment is appended in the browser.
 
-The server stores the encrypted note and assigns it a unique **ID**. This ID is used to retrieve the note later. Because the note is encrypted before it reaches the server, even if the server is compromised, your note remains secure.
+## 4. Open and decrypt
 
-## 7. Link Generation
+When the recipient opens `https://hughr.de/56`, Sink responds with a redirect to the complete CipherDrop target URL. The browser follows the redirect, extracts the base key from the URL fragment, optionally derives the master key using the entered password, fetches the ciphertext using the note ID, and decrypts the note locally.
 
-A **link** is generated that contains the note ID and the base key as a URL hash fragment. The URL hash fragment (everything after the `#`) is never sent to the server, making it a secure way to transmit the key needed for decryption.
+## Security properties and trade-offs
 
-## 8. Link Sharing
-
-You share this link with the intended recipient. The security of the note relies on the secrecy of the link, as it contains the necessary information to decrypt the note.
-
-## 9. Note Retrieval
-
-When the recipient opens the link, the application fetches the encrypted note and its metadata from the server using the note ID. The base key, which was included in the URL hash fragment, remains on the client side.
-
-## 10. Key Extraction
-
-The base key is extracted from the URL hash fragment. Since this fragment was never sent to the server, the key remains secure and is only available to the recipient.
-
-## 11. Password Prompt (If Applicable)
-
-If the note is password-protected, the recipient is prompted to enter the password. This step ensures that only authorized users can decrypt the note.
-
-## 12. Master Key Derivation
-
-If a password was set, the master key is derived from the base key and the entered password using PBKDF2 with SHA-256. This process ensures that the recipient has the correct key to decrypt the note.
-
-## 13. Note Decryption
-
-The note is decrypted using the master key with AES-GCM encryption. Once decrypted, the recipient can read the note.
+- CipherDrop's persisted note record contains encrypted content, not plaintext or the decryption key.
+- The decryption fragment is included in Sink's stored target URL, and CipherDrop handles it while creating the short link. Sink's database, backups, and administrators can therefore recover the decryption key and read the note.
+- Protect CipherDrop and Sink with HTTPS, restrict the Sink site token, and protect Sink's storage and backups.
+- Anyone with the complete short link (and the note password, when set) can read the note.
+- When a note expires, Sink stops resolving a TTL-backed short link at the same time. Burn-after-reading removes the note earlier, but the Sink link remains until its configured TTL expires.
+- If Sink is unavailable, CipherDrop still creates the note and returns the original long URL with the fragment as a fallback.

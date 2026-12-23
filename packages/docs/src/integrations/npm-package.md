@@ -27,7 +27,7 @@ const { noteUrl } = await createNote({
 console.log(noteUrl);
 ```
 
-The encryption key is embedded in the returned URL's hash fragment and never sent to the server.
+When using `createNote` directly, the encryption key is embedded in the returned URL's hash fragment and is not sent as part of that library call. CipherDrop's web composer separately sends the fragment when Sink short links are enabled so the clean Sink redirect can deliver the complete target to the recipient.
 
 ## License
 

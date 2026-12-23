@@ -34,7 +34,7 @@ function createFetchMock(handler?: (payload: { url: string; slug: string; tags: 
 }
 
 describe('short-links services', () => {
-  test('creates a four-character Sink link for the note URL without a fragment', async () => {
+  test('creates a four-character Sink link for a keyless target when no fragment is supplied', async () => {
     const fetchMock = createFetchMock();
 
     const result = await createNoteShortLink({
@@ -69,6 +69,29 @@ describe('short-links services', () => {
     expect(requestPayload.url).not.toContain('#');
     expect(init.signal).toBeInstanceOf(AbortSignal);
     expect(SINK_REQUEST_TIMEOUT_MS).toBe(3_000);
+  });
+
+  test('embeds the full note fragment in the Sink target and synchronizes the note expiry', async () => {
+    const fetchMock = createFetchMock();
+    const expiresAt = new Date('2026-12-23T15:00:00.000Z');
+
+    const result = await createNoteShortLink({
+      noteId: '01abcdef',
+      noteFragment: 'dar:secret-key',
+      expiresAt,
+      config: createConfig(),
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      generateSlug: () => 'ab2k',
+    });
+
+    expect(result.shortLink).toBe('https://s.example.com/ab2k');
+    expect(result.shortLink).not.toContain('#');
+
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    const requestPayload = JSON.parse(init.body as string) as { url: string; expiration?: number };
+
+    expect(requestPayload.url).toBe('https://cipherdrop.example.com/notes/01abcdef#dar:secret-key');
+    expect(requestPayload.expiration).toBe(Math.ceil(expiresAt.getTime() / 1000));
   });
 
   test('uses a normalized custom slug when it is available', async () => {
